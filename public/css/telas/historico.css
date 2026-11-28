@@ -1,0 +1,191 @@
+/* ==========================================================
+   ARRIVAL · telas/historico.css
+   Lista de roteiros salvos. Cada roteiro é um <details> que abre
+   no lugar mostrando os dias, as atividades e as ações.
+   ========================================================== */
+
+.lista-roteiros {
+  width: 100%;
+  max-width: 44rem;
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.roteiro {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ---------- Resumo (linha fechada) ---------- */
+
+.roteiro__resumo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'capa titulo seta' 'capa info seta';
+  column-gap: var(--espaco-4);
+  align-items: center;
+  padding: var(--espaco-4) var(--espaco-5);
+  cursor: pointer;
+  list-style: none;
+}
+
+.roteiro__resumo::-webkit-details-marker {
+  display: none;
+}
+
+/* Seta que gira ao abrir */
+.roteiro__resumo::after {
+  content: '';
+  grid-area: seta;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--cor-icones);
+  mask: url('../../assets/icones/seta-baixo.svg') center / contain no-repeat;
+  transition: transform var(--transicao);
+}
+
+.roteiro__detalhes[open] .roteiro__resumo::after {
+  transform: rotate(180deg);
+}
+
+.roteiro__capa {
+  grid-area: capa;
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: cover;
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-hover);
+}
+
+.roteiro__titulo {
+  grid-area: titulo;
+  font-weight: 700;
+  font-size: var(--texto-pequeno);
+}
+
+.roteiro__info {
+  grid-area: info;
+  font-size: var(--texto-mini);
+  color: var(--cor-texto-suave);
+}
+
+/* ---------- Conteúdo aberto ---------- */
+
+.roteiro__dias {
+  display: grid;
+  gap: var(--espaco-5);
+  margin: 0 var(--espaco-5);
+  padding: var(--espaco-5) 0;
+  border-top: 0.0625rem solid var(--cor-borda-suave);
+}
+
+.dia__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-4);
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-mini);
+  font-weight: 500;
+}
+
+.dia__numero {
+  padding: 0.125rem var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  background-color: var(--cor-hover);
+  color: var(--cor-destaque);
+  font-weight: 700;
+}
+
+.dia + .dia {
+  padding-top: var(--espaco-5);
+  border-top: 0.0625rem solid var(--cor-borda-suave);
+}
+
+/* Linha do tempo: hora à esquerda, risco vertical, atividade à direita */
+.dia__itens {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+.atividade {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  column-gap: var(--espaco-4);
+  position: relative;
+}
+
+.atividade::before {
+  content: '';
+  position: absolute;
+  left: 3.5rem;
+  top: 0.25rem;
+  bottom: calc(-1 * var(--espaco-5));
+  width: 0.0625rem;
+  background-color: var(--cor-borda);
+}
+
+.atividade:last-child::before {
+  bottom: 0;
+}
+
+.atividade > * {
+  grid-column: 2;
+  padding-left: var(--espaco-2);
+}
+
+.atividade__hora {
+  grid-column: 1;
+  grid-row: 1;
+  padding-left: 0;
+  font-size: var(--texto-mini);
+  color: var(--cor-texto-suave);
+  text-align: right;
+}
+
+.atividade__nome {
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-pequeno);
+}
+
+.atividade__descricao {
+  font-size: var(--texto-mini);
+  color: var(--cor-texto-suave);
+}
+
+.atividade__acao {
+  justify-self: start;
+  margin-top: var(--espaco-1);
+  margin-left: var(--espaco-2);
+  padding: 0.125rem var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  background-color: var(--cor-hover);
+  color: var(--cor-destaque);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+}
+
+/* ---------- Ações do roteiro ---------- */
+
+.roteiro__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin: 0 var(--espaco-5);
+  padding: var(--espaco-4) 0 var(--espaco-5);
+  border-top: 0.0625rem solid var(--cor-borda-suave);
+}
+
+.roteiro__acoes .botao {
+  min-height: 2.5rem;
+  font-size: var(--texto-mini);
+}
+
+@media (max-width: 48rem) {
+  .roteiro__acoes .botao {
+    flex: 1 1 100%;
+  }
+}

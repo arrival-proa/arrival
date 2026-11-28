@@ -1,0 +1,114 @@
+/* ==========================================================
+   ARRIVAL · telas/perfil.css
+   Foto, dados da conta, plano atual e seção do Crew.
+   ========================================================== */
+
+.perfil__conteudo {
+  width: 100%;
+  max-width: 41.5rem;
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+/* ---------- Foto com o lápis ---------- */
+
+.perfil__foto {
+  position: relative;
+  justify-self: center;
+  width: 8.125rem;
+  height: 8.125rem;
+  margin-bottom: var(--espaco-3);
+}
+
+.perfil__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 0.1875rem solid var(--cor-borda-suave);
+  background-color: var(--cor-hover);
+  box-shadow: var(--sombra-card);
+}
+
+.perfil__trocar-foto {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 2.375rem;
+  min-height: 2.375rem;
+  background-color: var(--cor-superficie);
+  box-shadow: var(--sombra-elemento);
+}
+
+/* ---------- Rodapé do formulário ---------- */
+
+.perfil__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-5);
+  padding-top: var(--espaco-5);
+  border-top: 0.125rem solid var(--cor-borda-suave);
+}
+
+.perfil__rodape .link {
+  color: var(--cor-texto);
+}
+
+.perfil__rodape .link + .link {
+  padding-left: var(--espaco-5);
+  border-left: 0.125rem solid var(--cor-borda-suave);
+}
+
+.perfil__rodape .botao {
+  margin-left: auto;
+  min-width: 14rem;
+}
+
+/* ---------- Plano atual ---------- */
+
+.perfil__plano {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+}
+
+.perfil__plano h2 {
+  font-size: 1.8rem;
+}
+
+.perfil__plano p {
+  font-size: var(--texto-pequeno);
+}
+
+.perfil__plano .botao {
+  min-width: 16rem;
+  min-height: 4rem;
+  font-size: var(--texto-grande);
+}
+
+/* ---------- Crew ---------- */
+
+.perfil__crew {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.perfil__crew h2 {
+  font-size: var(--texto-grande);
+}
+
+@media (max-width: 48rem) {
+  .perfil__plano {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .perfil__plano .botao,
+  .perfil__rodape .botao {
+    width: 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+}
