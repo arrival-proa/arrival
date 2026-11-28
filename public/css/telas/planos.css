@@ -1,0 +1,97 @@
+/* ==========================================================
+   ARRIVAL · telas/planos.css
+   Três cards: Essencial (atual), Pro e Crew.
+   ========================================================== */
+
+.planos .aviso {
+  width: 100%;
+  max-width: 40rem;
+  margin-bottom: var(--espaco-5);
+}
+
+.lista-planos {
+  width: 100%;
+  max-width: var(--largura-conteudo);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-6);
+  margin-top: var(--espaco-6);
+}
+
+.plano {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--espaco-6) var(--espaco-5) var(--espaco-5);
+  border: 0.0625rem solid transparent;
+  border-radius: var(--raio-card);
+  background-color: var(--cor-superficie-2);
+  box-shadow: var(--sombra-card);
+}
+
+.plano--atual {
+  border-color: var(--cor-destaque);
+}
+
+.plano__nome {
+  font-size: var(--texto-pequeno);
+  font-weight: 500;
+  color: var(--cor-destaque);
+  margin-bottom: var(--espaco-2);
+}
+
+.plano--atual .plano__nome {
+  color: var(--cor-titulo);
+}
+
+.plano__selo {
+  position: absolute;
+  top: var(--espaco-6);
+  right: var(--espaco-4);
+}
+
+.plano__preco {
+  font-family: var(--fonte-titulo);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--cor-titulo);
+  margin-bottom: var(--espaco-5);
+}
+
+.plano__periodo {
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-mini);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.plano__recursos {
+  display: grid;
+  gap: var(--espaco-2);
+  margin-bottom: var(--espaco-5);
+  font-size: var(--texto-mini);
+}
+
+.plano__recursos li {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.plano__recursos li::before {
+  content: '✓';
+  color: var(--cor-destaque);
+  font-weight: 700;
+}
+
+.plano .botao {
+  margin-top: auto;
+}
+
+@media (max-width: 64rem) {
+  .lista-planos {
+    grid-template-columns: minmax(0, 25rem);
+    justify-content: center;
+    gap: var(--espaco-5);
+  }
+}

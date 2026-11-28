@@ -6,53 +6,201 @@
     <title>Painel do admin · Arrival</title>
     <meta name="description" content="Números gerais de uso do Arrival, sem dados pessoais." />
     <meta name="robots" content="noindex" />
+    <link rel="icon" href="assets/img/ai-gradient.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap"
+    />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/componentes.css" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/telas/admin.css" />
   </head>
   <body>
+    <!-- MENU LATERAL (igual em todas as telas internas)
+       Fechado: só os ícones. Aberto: logo, textos e conversas recentes.
+       O menu.js abre/fecha e lembra o estado. -->
     <aside id="menu-lateral" class="menu-lateral" aria-label="Menu principal">
       <div class="menu-lateral__topo">
         <a href="index.html" class="menu-lateral__logo">
-          <img src="assets/img/logo-arrival.png" alt="Arrival, página inicial" width="160" height="42" />
+          <img
+            src="assets/img/arrival-gradient.svg"
+            alt="Arrival, página inicial"
+            class="logo-completa"
+            width="450"
+            height="120"
+          />
+          <img
+            src="assets/img/ai-gradient.svg"
+            alt="Arrival, página inicial"
+            class="logo-compacta"
+            width="72"
+            height="54"
+          />
         </a>
         <button
           type="button"
-          class="menu-lateral__alternar"
+          class="menu-lateral__alternar botao botao--icone"
           aria-expanded="false"
           aria-controls="menu-lateral"
+          aria-label="Abrir ou fechar o menu"
         >
-          Abrir ou fechar menu
+          <span class="icone icone--menu" aria-hidden="true"></span>
         </button>
       </div>
+
       <nav class="menu-lateral__acoes" aria-label="Ações">
         <ul>
-          <li><a href="index.html">Novo chat</a></li>
-          <li><button type="button" id="botao-tema" aria-pressed="false">Aparência</button></li>
-          <li><a href="historico.html">Histórico</a></li>
+          <li>
+            <a href="index.html" id="botao-novo-chat" class="menu-lateral__item"
+              ><span class="icone icone--novo-chat icone--degrade" aria-hidden="true"></span
+              ><span class="menu-lateral__texto">Novo chat</span></a
+            >
+          </li>
+          <li>
+            <button type="button" id="botao-tema" class="menu-lateral__item" aria-pressed="false">
+              <span class="icone icone--aparencia" aria-hidden="true"></span
+              ><span class="menu-lateral__texto">Aparência</span>
+            </button>
+          </li>
+          <li>
+            <a href="historico.html" class="menu-lateral__item"
+              ><span class="icone icone--historico" aria-hidden="true"></span
+              ><span class="menu-lateral__texto">Histórico</span></a
+            >
+          </li>
         </ul>
       </nav>
+
+      <!-- Últimas 10 conversas. O conversas.js vai preencher a partir do banco;
+         os itens abaixo são exemplos do wireframe. -->
       <section class="menu-lateral__conversas" aria-labelledby="titulo-conversas">
         <h2 id="titulo-conversas">Conversas recentes</h2>
-        <ul id="lista-conversas"></ul>
+        <ul id="lista-conversas">
+          <li class="conversa">
+            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
+            <a href="index.html?conversa=1" class="conversa__link">Roteiro de viagem Paris</a>
+            <button
+              type="button"
+              class="conversa__mais"
+              aria-label="Mais opções: Roteiro de viagem Paris"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="opcoes-conversa-1"
+            >
+              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
+            </button>
+            <ul id="opcoes-conversa-1" class="conversa__opcoes" role="menu" hidden>
+              <li role="none">
+                <button type="button" role="menuitem" data-acao="renomear">
+                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
+                </button>
+              </li>
+              <li role="none">
+                <button type="button" role="menuitem" data-acao="compartilhar">
+                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
+                  Compartilhar
+                </button>
+              </li>
+              <li role="none">
+                <button type="button" role="menuitem" data-acao="excluir">
+                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
+                </button>
+              </li>
+            </ul>
+          </li>
+          <li class="conversa">
+            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
+            <a href="index.html?conversa=2" class="conversa__link">Indicação de restaurante</a>
+            <button
+              type="button"
+              class="conversa__mais"
+              aria-label="Mais opções: Indicação de restaurante"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="opcoes-conversa-2"
+            >
+              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
+            </button>
+            <ul id="opcoes-conversa-2" class="conversa__opcoes" role="menu" hidden>
+              <li role="none">
+                <button type="button" role="menuitem" data-acao="renomear">
+                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
+                </button>
+              </li>
+              <li role="none">
+                <button type="button" role="menuitem" data-acao="compartilhar">
+                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
+                  Compartilhar
+                </button>
+              </li>
+              <li role="none">
+                <button type="button" role="menuitem" data-acao="excluir">
+                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
+                </button>
+              </li>
+            </ul>
+          </li>
+          <li class="conversa">
+            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
+            <a href="index.html?conversa=3" class="conversa__link">Plano de fuga Flórida</a>
+            <button
+              type="button"
+              class="conversa__mais"
+              aria-label="Mais opções: Plano de fuga Flórida"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="opcoes-conversa-3"
+            >
+              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
+            </button>
+            <ul id="opcoes-conversa-3" class="conversa__opcoes" role="menu" hidden>
+              <li role="none">
+                <button type="button" role="menuitem" data-acao="renomear">
+                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
+                </button>
+              </li>
+              <li role="none">
+                <button type="button" role="menuitem" data-acao="compartilhar">
+                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
+                  Compartilhar
+                </button>
+              </li>
+              <li role="none">
+                <button type="button" role="menuitem" data-acao="excluir">
+                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
+                </button>
+              </li>
+            </ul>
+          </li>
+        </ul>
       </section>
-      <footer class="menu-lateral__usuario">
+
+      <!-- Logado: foto, nome e plano. Deslogado: botão "Fazer login". -->
+      <footer class="menu-lateral__usuario" data-logado="false">
         <a href="perfil.html" class="usuario">
           <span class="usuario__foto" aria-hidden="true"></span>
           <span class="usuario__nome">Meu perfil</span>
           <span class="usuario__plano"></span>
         </a>
-        <button type="button" id="botao-sair">Sair</button>
+        <button type="button" id="botao-sair" class="botao botao--icone" aria-label="Sair da conta">
+          <span class="icone icone--sair icone--pequeno" aria-hidden="true"></span>
+        </button>
+        <a href="login.html" class="botao botao--principal botao-login" aria-label="Fazer login"
+          ><span class="icone icone--entrar icone--pequeno" aria-hidden="true"></span
+          ><span class="menu-lateral__texto">Fazer login</span></a
+        >
       </footer>
     </aside>
 
-    <main id="conteudo" class="admin">
-      <a href="index.html" class="voltar">Voltar</a>
+    <!-- Só números agregados (LGPD): nada de nome, e-mail ou conversa. Dados vêm de /api/admin. -->
+    <main id="conteudo" class="pagina admin">
+      <a href="index.html" class="voltar"
+        ><span class="icone icone--voltar icone--pequeno" aria-hidden="true"></span> Voltar</a
+      >
 
-      <header class="admin__topo">
+      <header class="pagina__topo">
         <h1>Painel do admin</h1>
         <p>
           Números gerais do Arrival, sem dados pessoais. Atualizado em
@@ -60,82 +208,84 @@
         </p>
       </header>
 
-      <section class="admin__secao" aria-labelledby="titulo-uso">
-        <h2 id="titulo-uso">Uso</h2>
-        <ul class="metricas">
-          <li class="metrica">
-            <span class="metrica__rotulo">Contas cadastradas</span>
-            <strong id="admin-contas" class="metrica__valor">0</strong>
-          </li>
-          <li class="metrica">
-            <span class="metrica__rotulo">Roteiros hoje</span>
-            <strong id="admin-roteiros-hoje" class="metrica__valor">0</strong>
-          </li>
-          <li class="metrica">
-            <span class="metrica__rotulo">Roteiros no mês</span>
-            <strong id="admin-roteiros-mes" class="metrica__valor">0</strong>
-          </li>
-          <li class="metrica">
-            <span class="metrica__rotulo">Contas por plano</span>
-            <strong class="metrica__valor">
-              <span id="admin-plano-essencial">0</span> Essencial · <span id="admin-plano-pro">0</span> Pro ·
-              <span id="admin-plano-crew">0</span> Crew
-            </strong>
-          </li>
-        </ul>
-      </section>
+      <div class="admin__secoes">
+        <section class="cartao admin__secao" aria-labelledby="titulo-uso">
+          <h2 id="titulo-uso">Uso</h2>
+          <ul class="metricas">
+            <li class="metrica">
+              <span class="metrica__rotulo">Contas cadastradas</span>
+              <strong id="admin-contas" class="metrica__valor">0</strong>
+            </li>
+            <li class="metrica">
+              <span class="metrica__rotulo">Roteiros hoje</span>
+              <strong id="admin-roteiros-hoje" class="metrica__valor">0</strong>
+            </li>
+            <li class="metrica">
+              <span class="metrica__rotulo">Roteiros no mês</span>
+              <strong id="admin-roteiros-mes" class="metrica__valor">0</strong>
+            </li>
+            <li class="metrica">
+              <span class="metrica__rotulo">Contas por plano</span>
+              <strong class="metrica__valor metrica__valor--texto">
+                <span id="admin-plano-gratuito">0</span> Essencial · <span id="admin-plano-pro">0</span> Pro ·
+                <span id="admin-plano-crew">0</span> Crew
+              </strong>
+            </li>
+          </ul>
+        </section>
 
-      <section class="admin__secao" aria-labelledby="titulo-cotas">
-        <h2 id="titulo-cotas">Cotas das APIs</h2>
-        <ul class="metricas">
-          <li class="metrica metrica--cota">
-            <label for="cota-serpapi" class="metrica__rotulo">Buscas da SerpApi usadas no mês</label>
-            <meter id="cota-serpapi" min="0" max="250" low="175" high="225" optimum="0" value="0">
-              0 de 250
-            </meter>
-            <strong class="metrica__valor"
-              ><span id="admin-serpapi-usadas">0</span> de <span id="admin-serpapi-total">250</span></strong
-            >
-          </li>
-          <li class="metrica">
-            <span class="metrica__rotulo">Buscas feitas hoje</span>
-            <strong id="admin-buscas-hoje" class="metrica__valor">0</strong>
-          </li>
-        </ul>
-      </section>
+        <section class="cartao admin__secao" aria-labelledby="titulo-cotas">
+          <h2 id="titulo-cotas">Cotas das APIs</h2>
+          <ul class="metricas">
+            <li class="metrica">
+              <label for="cota-serpapi" class="metrica__rotulo">Buscas da SerpApi usadas no mês</label>
+              <meter id="cota-serpapi" min="0" max="250" low="175" high="225" optimum="0" value="0">
+                0 de 250
+              </meter>
+              <strong class="metrica__valor metrica__valor--texto"
+                ><span id="admin-serpapi-usadas">0</span> de <span id="admin-serpapi-total">250</span></strong
+              >
+            </li>
+            <li class="metrica">
+              <span class="metrica__rotulo">Buscas feitas hoje</span>
+              <strong id="admin-buscas-hoje" class="metrica__valor">0</strong>
+            </li>
+          </ul>
+        </section>
 
-      <section class="admin__secao" aria-labelledby="titulo-funil">
-        <h2 id="titulo-funil">Funil das etapas</h2>
-        <p>Quantas conversas do mês chegaram a cada etapa.</p>
-        <ol class="funil">
-          <li class="funil__etapa"><span>Voos</span> <strong id="funil-voos">0</strong></li>
-          <li class="funil__etapa"><span>Hotéis</span> <strong id="funil-hoteis">0</strong></li>
-          <li class="funil__etapa"><span>Restaurantes</span> <strong id="funil-restaurantes">0</strong></li>
-          <li class="funil__etapa"><span>Experiências</span> <strong id="funil-experiencias">0</strong></li>
-          <li class="funil__etapa"><span>Roteiro gerado</span> <strong id="funil-roteiro">0</strong></li>
-        </ol>
-      </section>
+        <section class="cartao admin__secao" aria-labelledby="titulo-funil">
+          <h2 id="titulo-funil">Funil das etapas</h2>
+          <p>Quantas conversas do mês chegaram a cada etapa.</p>
+          <ol class="funil">
+            <li class="funil__etapa"><span>Voos</span> <strong id="funil-voos">0</strong></li>
+            <li class="funil__etapa"><span>Hotéis</span> <strong id="funil-hoteis">0</strong></li>
+            <li class="funil__etapa"><span>Restaurantes</span> <strong id="funil-restaurantes">0</strong></li>
+            <li class="funil__etapa"><span>Experiências</span> <strong id="funil-experiencias">0</strong></li>
+            <li class="funil__etapa"><span>Roteiro gerado</span> <strong id="funil-roteiro">0</strong></li>
+          </ol>
+        </section>
 
-      <section class="admin__secao" aria-labelledby="titulo-saude">
-        <h2 id="titulo-saude">Saúde do sistema</h2>
-        <table class="tabela-erros">
-          <caption>
-            Erros mais recentes
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Quando</th>
-              <th scope="col">Origem</th>
-              <th scope="col">Mensagem</th>
-            </tr>
-          </thead>
-          <tbody id="admin-erros">
-            <tr>
-              <td colspan="3">Nenhum erro nas últimas 24 horas.</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
+        <section class="cartao admin__secao" aria-labelledby="titulo-saude">
+          <h2 id="titulo-saude">Saúde do sistema</h2>
+          <table class="tabela-erros">
+            <caption>
+              Erros mais recentes
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Quando</th>
+                <th scope="col">Origem</th>
+                <th scope="col">Mensagem</th>
+              </tr>
+            </thead>
+            <tbody id="admin-erros">
+              <tr>
+                <td colspan="3">Nenhum erro nas últimas 24 horas.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
     </main>
 
     <script type="module" src="js/admin.js"></script>

@@ -15,7 +15,7 @@ if (formularioCadastro) {
   const janelaTermos = document.getElementById('janela-termos');
   const erroCadastro = document.getElementById('erro-cadastro');
   const sucessoCadastro = document.getElementById('sucesso-cadastro');
-  const botaoCadastro = formularioCadastro.querySelector('.botao-principal');
+  const botaoCadastro = formularioCadastro.querySelector('button[type="submit"]');
 
   // Estado de carregamento do cadastro
   function definirCarregamento(carregando) {

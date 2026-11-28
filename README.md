@@ -19,9 +19,9 @@ Planeje sua viagem conversando com a **Ari**, uma agente de viagens com IA. Ela 
 arrival/
 ├── public/              tudo o que o navegador abre
 │   ├── *.html           as 7 telas
-│   ├── css/             base.css (cores, fontes, tema) e componentes.css
+│   ├── css/             base.css, componentes.css e telas/ (um CSS por tela)
 │   ├── js/              um módulo por responsabilidade (auth, chat, cards...)
-│   └── assets/          imagens e ícones
+│   └── assets/          img/ (logo e fundos) e icones/ (SVGs dos ícones)
 ├── api/                 back-end (funções da Vercel): chat, mcp, admin, keep-alive
 ├── mcp/
 │   ├── tools/           ferramentas de busca da Ari (voos, hotéis, restaurantes, experiências)
@@ -91,9 +91,26 @@ No dia a dia, deixe `USE_MOCK=true` no `.env.local`: as ferramentas de busca usa
 3. Faça commits curtos: `feat: tela de login`, `fix: card sem foto`, `style: ...`, `docs: ...`, `chore: ...`.
 4. `git push -u origin feat/nome-da-tarefa` e abra um pull request para a `main`.
 5. A Vercel cria um link de preview no PR. Cole esse link no card do Trello.
-6. Precisa de 1 aprovação para entrar na `main`.
+6. Ninguém faz push direto na `main`: tudo entra por pull request.
 
 Regras: nunca subir `.env.local`; nunca usar `innerHTML` com texto vindo de fora; nenhuma chave secreta no código.
+
+### Como o CSS é organizado
+
+| Arquivo                | O que vai nele                                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `css/base.css`         | Variáveis (cores, fontes, espaços, raios, sombras) do tema escuro e do claro, reset e tipografia. **Único lugar com cor escrita direto.** |
+| `css/componentes.css`  | O que aparece em mais de uma tela: ícones, botões, campos, avisos, janela, menu lateral, `.pagina`, `.cartao`, `.voltar`.                 |
+| `css/telas/<tela>.css` | O que só existe naquela tela (`acesso` = login e cadastro, `inicio`, `historico`, `perfil`, `planos`, `admin`).                           |
+
+Toda tela carrega `base.css` + `componentes.css` + o arquivo dela.
+
+- **Cores e medidas só por variável:** `color: var(--cor-destaque)`, nunca `color: #a28cf8`. Se faltar uma cor, crie a variável no `base.css` (nos dois temas).
+- **Tema claro:** `<html data-tema="claro">`. As variáveis mudam sozinhas; não precisa de regra extra por tela.
+- **Desktop first:** o CSS normal é o desktop. Telas menores usam `@media (max-width: 64rem)` e `@media (max-width: 48rem)`. Tem que funcionar a partir de 360px.
+- **Ícones:** `<span class="icone icone--enviar" aria-hidden="true"></span>`. O SVG fica em `assets/icones/` e a cor vem do `color` do elemento pai. Para criar um ícone novo: salve o SVG em `assets/icones/` e adicione `.icone--nome` no `componentes.css`.
+- **Botões:** `botao` + uma variação (`botao--principal`, `botao--secundario`, `botao--contorno`, `botao--icone`). Botão só com ícone precisa de `aria-label`.
+- **Nomes das classes:** em português, no padrão BEM (`bloco__elemento--variacao`), em `rem`.
 
 ## Equipe
 

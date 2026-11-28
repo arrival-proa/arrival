@@ -1,0 +1,150 @@
+/* ==========================================================
+   ARRIVAL · telas/acesso.css
+   Login (login.html) e cadastro (cadastro.html).
+   Duas colunas: formulário + painel ilustrado com a logo.
+   No cadastro (.acesso--invertido) o painel fica à esquerda.
+   ========================================================== */
+
+.acesso {
+  flex: 1;
+  display: flex;
+  min-height: 100dvh;
+  background-color: var(--cor-superficie);
+}
+
+.acesso--invertido {
+  flex-direction: row-reverse;
+  background-color: transparent;
+}
+
+/* ---------- Coluna do formulário ---------- */
+
+.acesso__formularios {
+  flex: 0 0 46%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--espaco-7) clamp(var(--espaco-5), 6vw, 6rem);
+  background-color: var(--cor-superficie);
+}
+
+.acesso--invertido .acesso__formularios {
+  flex-basis: 50%;
+  align-items: center;
+  border-radius: var(--espaco-7) 0 0 var(--espaco-7);
+}
+
+.acesso__simbolo,
+.acesso__bloco {
+  width: 100%;
+  max-width: 33rem;
+}
+
+.acesso__simbolo {
+  display: block;
+  margin-bottom: var(--espaco-6);
+}
+
+.acesso__simbolo img {
+  width: 4.5rem;
+}
+
+.acesso__bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.acesso__bloco h1 {
+  font-size: var(--titulo-pagina);
+  font-weight: 800;
+}
+
+.acesso__bloco > p {
+  font-size: var(--texto-pequeno);
+  text-align: center;
+}
+
+.acesso__subtitulo {
+  margin-bottom: var(--espaco-4);
+  text-align: left !important;
+}
+
+/* Cadastro: símbolo e título centralizados, como no Figma */
+.acesso--invertido .acesso__simbolo img {
+  margin: 0 auto;
+}
+
+.acesso--invertido .acesso__bloco h1 {
+  text-align: center;
+  margin-bottom: var(--espaco-4);
+}
+
+.acesso .formulario {
+  margin-bottom: var(--espaco-2);
+}
+
+.acesso .botao {
+  min-height: var(--altura-campo);
+  border-radius: var(--raio-campo);
+  font-size: var(--texto-normal);
+}
+
+.acesso .separador {
+  margin: var(--espaco-2) var(--espaco-7);
+}
+
+/* Botão do Google com o "G" colorido depois do texto */
+.botao-google::after {
+  content: '';
+  width: 1.5rem;
+  height: 1.5rem;
+  background: url('../../assets/icones/google.svg') center / contain no-repeat;
+}
+
+.botao-termos {
+  font-size: var(--texto-mini);
+}
+
+/* ---------- Painel ilustrado ---------- */
+
+.acesso__ilustracao {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--espaco-6);
+  border-radius: var(--espaco-7) 0 0 var(--espaco-7);
+  background: url('../../assets/img/background-dark-desktop.webp') center / cover no-repeat var(--cor-fundo);
+}
+
+[data-tema='claro'] .acesso__ilustracao {
+  background-image: url('../../assets/img/background-light-desktop.webp');
+}
+
+.acesso--invertido .acesso__ilustracao {
+  background: none;
+  border-radius: 0;
+}
+
+.acesso__ilustracao img {
+  width: min(65%, 28rem);
+}
+
+/* ---------- Celular ---------- */
+
+@media (max-width: 48rem) {
+  .acesso__ilustracao {
+    display: none;
+  }
+
+  .acesso__formularios,
+  .acesso--invertido .acesso__formularios {
+    flex: 1;
+    border-radius: 0;
+    padding: var(--espaco-6) var(--espaco-5);
+  }
+
+  .acesso .separador {
+    margin: 0 var(--espaco-5);
+  }
+}

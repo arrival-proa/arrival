@@ -17,11 +17,7 @@ const janelaTermos = document.getElementById('janela-termos');
 const planoTituloEl = document.getElementById('plano-atual');
 const secaoCrewEl = document.getElementById('secao-crew');
 
-const TIPOS_PERMITIDOS = [
-    'image/jpeg', 
-    'image/png', 
-    'image/webp'
-];
+const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
 const TAMANHO_MAX_MB = 8;
 
 let fotoDataUrlPendente = null;
@@ -29,7 +25,7 @@ let estadoAtual = {
   nome: '',
   email: '',
   foto: '',
-  plano: 'essencial'
+  plano: 'gratuito',
 };
 
 //FUNÇÃO MOSTRAR AVISO PARA FEEDBACK VISUAL
@@ -63,11 +59,11 @@ function atualizarSidebar({ nome, foto } = {}) {
 
 // Atualização do plano
 
-function atualizarPlano(plano = 'essencial') {
+function atualizarPlano(plano = 'gratuito') {
   const mapa = {
-    essencial: 'Plano Essencial',
+    gratuito: 'Plano Essencial', // no banco o plano grátis se chama 'gratuito'
     pro: 'Plano Arrival Pro',
-    crew: 'Plano Arrival Crew'
+    crew: 'Plano Arrival Crew',
   };
   const chave = String(plano).toLowerCase();
   if (planoTituloEl) planoTituloEl.textContent = mapa[chave] || 'Plano Essencial';
@@ -149,7 +145,6 @@ arquivoInput?.addEventListener('change', async () => {
   }
 });
 
-
 // Adiciona funcionalidade de mostrar senha
 
 botaoMostrarSenha?.addEventListener('click', () => {
@@ -213,7 +208,7 @@ formPerfil?.addEventListener('submit', (event) => {
     ...estadoAtual,
     nome,
     email,
-    foto: fotoDataUrlPendente || estadoAtual.foto
+    foto: fotoDataUrlPendente || estadoAtual.foto,
   };
 
   localStorage.setItem(CHAVE_STORAGE, JSON.stringify(estadoAtual));

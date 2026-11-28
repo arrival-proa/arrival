@@ -1,0 +1,123 @@
+/* ==========================================================
+   ARRIVAL · telas/admin.css
+   Painel do admin: só números gerais (LGPD).
+   ========================================================== */
+
+.admin__secoes {
+  width: 100%;
+  max-width: var(--largura-conteudo);
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+.admin__secao h2 {
+  font-size: var(--texto-grande);
+  margin-bottom: var(--espaco-4);
+}
+
+.admin__secao > p {
+  font-size: var(--texto-pequeno);
+  color: var(--cor-texto-suave);
+  margin: calc(-1 * var(--espaco-3)) 0 var(--espaco-4);
+}
+
+/* ---------- Cards de número ---------- */
+
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--espaco-4);
+}
+
+.metrica {
+  display: grid;
+  gap: var(--espaco-2);
+  align-content: start;
+  padding: var(--espaco-4) var(--espaco-5);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-superficie-2);
+}
+
+.metrica__rotulo {
+  font-size: var(--texto-mini);
+  color: var(--cor-texto-suave);
+}
+
+.metrica__valor {
+  font-family: var(--fonte-titulo);
+  font-size: 1.75rem;
+  color: var(--cor-titulo);
+}
+
+.metrica__valor--texto {
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-pequeno);
+}
+
+.metrica meter {
+  width: 100%;
+  height: 0.5rem;
+}
+
+/* ---------- Funil ---------- */
+
+.funil {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--espaco-3);
+}
+
+.funil__etapa {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-1);
+  padding: var(--espaco-4) var(--espaco-2);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-superficie-2);
+  font-size: var(--texto-mini);
+  text-align: center;
+}
+
+.funil__etapa strong {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-grande);
+  color: var(--cor-destaque);
+}
+
+/* ---------- Tabela de erros ---------- */
+
+.tabela-erros {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-pequeno);
+}
+
+.tabela-erros caption {
+  text-align: left;
+  font-size: var(--texto-mini);
+  color: var(--cor-texto-suave);
+  margin-bottom: var(--espaco-2);
+}
+
+.tabela-erros th,
+.tabela-erros td {
+  padding: var(--espaco-2) var(--espaco-3);
+  text-align: left;
+  border-bottom: 0.0625rem solid var(--cor-borda-suave);
+}
+
+.tabela-erros th {
+  font-size: var(--texto-mini);
+  color: var(--cor-texto-suave);
+}
+
+@media (max-width: 48rem) {
+  .funil {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tabela-erros {
+    display: block;
+    overflow-x: auto;
+  }
+}
