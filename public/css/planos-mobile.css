@@ -1,0 +1,635 @@
+/* =========================================================
+   Arrival · Tela inicial — versão MOBILE (igual ao Figma)
+   Vale para qualquer tamanho de tela (formato mobile).
+   Coloque este link DEPOIS dos outros CSS no <head>:
+   <link rel="stylesheet" href="css/mobile.css">
+   ========================================================= */
+
+:root {
+  --cor-fundo: #17171c;
+  --cor-brilho: rgba(110, 65, 45, 0.45);
+  --cor-texto: #f1f1f5;
+  --cor-lilas-claro: #c9c3f2;
+  --cor-lilas: #a28cf8;
+  --cor-roxo: #6d50de;
+  --cor-icone: #8081a8;
+  --cor-campo: #1f1f2b;
+  --cor-campo-borda: #2c2c3d;
+  --cor-placeholder: #c4c4d0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: 'Outfit', 'Poppins', sans-serif;
+  overflow-x: hidden;
+}
+
+/* ---------- MENU LATERAL: escondido, só o botão aparece ---------- */
+.menu-lateral {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 50;
+  width: 17.5rem;
+  max-width: 85vw;
+  padding: 2rem 1.5rem;
+  background: var(--cor-fundo);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow-y: auto;
+}
+
+/* aberto (use uma destas classes no menu.js) */
+.menu-lateral.aberto,
+.menu-lateral.is-open,
+.menu-lateral--aberto {
+  transform: translateX(0);
+  box-shadow: 0.5rem 0 2rem rgba(0, 0, 0, 0.5);
+}
+
+.menu-lateral__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.menu-lateral__logo .logo-compacta {
+  display: none;
+}
+.menu-lateral__logo img {
+  height: 2.25rem;
+  width: auto;
+}
+
+/* botão do menu fica sempre visível no canto da tela */
+.menu-lateral__alternar {
+  position: fixed;
+  top: 2.25rem;
+  left: 1.75rem;
+  transform: translateX(calc(100% * 0));
+  background: none;
+  border: 0;
+  padding: 0.25rem;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.menu-lateral:not(.aberto):not(.is-open):not(.menu-lateral--aberto) .menu-lateral__alternar {
+  left: calc(100% + 1.75rem);
+}
+
+.menu-lateral__alternar svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.menu-lateral ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menu-lateral__acoes button,
+.menu-lateral__acoes a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0;
+  background: none;
+  border: 0;
+  color: var(--cor-texto);
+  font:
+    500 1rem 'Outfit',
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-lateral__acoes .ic svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.menu-lateral__conversas h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--cor-icone);
+}
+
+.conversa {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0;
+}
+
+.conversa__link {
+  color: var(--cor-texto);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conversa__mais {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.conversa__opcoes {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 2;
+  padding: 0.375rem;
+  border-radius: 0.75rem;
+  background: var(--cor-campo);
+}
+
+.conversa__opcoes button {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background: none;
+  border: 0;
+  color: var(--cor-texto);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-lateral__usuario {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.usuario {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.usuario__foto {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: linear-gradient(90deg, var(--cor-lilas), var(--cor-roxo));
+  font-weight: 600;
+}
+
+.usuario__nome {
+  font-weight: 600;
+}
+.usuario__plano {
+  font-size: 0.8125rem;
+  color: var(--cor-icone);
+}
+
+#botao-sair {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* ---------- TELA INICIAL ---------- */
+.inicio {
+  position: relative;
+  max-width: 30rem;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 1.25rem 18vh;
+  overflow: hidden;
+  text-align: center;
+}
+
+/* brilho marrom atrás do título */
+.inicio__fundo {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  width: 16rem;
+  height: 15rem;
+  transform: translateX(-45%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--cor-brilho) 0%, transparent 70%);
+  filter: blur(2.5rem);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.progresso[hidden],
+.conversa-ari[hidden] {
+  display: none;
+}
+
+.boas-vindas {
+  position: relative;
+  z-index: 1;
+}
+
+/* "Olá," branco e "Fulano!" em degradê lilás */
+.boas-vindas h1 {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  background: linear-gradient(
+    90deg,
+    var(--cor-texto) 0%,
+    var(--cor-texto) 38%,
+    var(--cor-lilas-claro) 42%,
+    var(--cor-lilas) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+#nome-usuario {
+  color: transparent;
+}
+
+.boas-vindas p {
+  margin: 1.75rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--cor-texto);
+}
+
+/* ---------- CAMPO DE MENSAGEM ---------- */
+.chat {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-top: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem 0.875rem 1.25rem;
+  border-radius: 62.5rem;
+  background: var(--cor-campo);
+  border: 0.0625rem solid var(--cor-campo-borda);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
+}
+
+/* rótulo escondido, mas lido por leitores de tela */
+.chat__rotulo {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.chat textarea {
+  flex: 1;
+  min-width: 0;
+  height: 1.375rem;
+  resize: none;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--cor-texto);
+  font:
+    400 0.875rem/1.375rem 'Outfit',
+    sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat textarea::placeholder {
+  color: var(--cor-placeholder);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* botões viram ícones (o texto fica só para acessibilidade) */
+.chat__voz,
+.chat__enviar {
+  flex-shrink: 0;
+  width: 1.375rem;
+  height: 1.375rem;
+  padding: 0;
+  border: 0;
+  font-size: 0;
+  color: transparent;
+  cursor: pointer;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.chat__voz {
+  background: linear-gradient(180deg, #c9c6f0 0%, #8081a8 100%);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='7' y='1' width='10' height='15' rx='5'/%3E%3Cpath d='M4 11.5a8 8 0 0 0 16 0' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3Crect x='10.9' y='19' width='2.2' height='4' rx='1.1'/%3E%3C/svg%3E");
+}
+
+.chat__enviar {
+  background: linear-gradient(135deg, #c3b5ff 0%, #a28cf8 45%, #6d50de 100%);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M22.6 1.6 1.7 9.4c-1 .4-1 1.8 0 2.2l7 2.6 2.6 7.3c.4 1 1.8 1 2.2 0l9.1-19.9ZM10.3 13l8-7.6-6.4 9.2-.4 3.4z'/%3E%3C/svg%3E");
+}
+
+/* esconde ícones/textos extras do HTML dentro do campo (os ícones vêm do CSS) */
+.chat svg {
+  display: none;
+}
+.chat__voz span,
+.chat__enviar span {
+  display: none;
+}
+
+/* sem fundo esbranquiçado atrás do "Olá" */
+.boas-vindas,
+.boas-vindas p {
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  backdrop-filter: none !important;
+}
+
+.inicio__fundo {
+  background: radial-gradient(circle, rgba(110, 70, 45, 0.45) 0%, transparent 70%) !important;
+}
+
+/* ---------- MENU FECHADO: só o botão de menu, no canto acima do "Olá" ---------- */
+.menu-lateral:not(.aberto):not(.is-open):not(.menu-lateral--aberto) {
+  transform: none !important;
+  width: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.menu-lateral:not(.aberto):not(.is-open):not(.menu-lateral--aberto) > *:not(.menu-lateral__topo),
+.menu-lateral:not(.aberto):not(.is-open):not(.menu-lateral--aberto) .menu-lateral__logo {
+  display: none !important;
+}
+
+.menu-lateral__alternar,
+.menu-lateral:not(.aberto):not(.is-open):not(.menu-lateral--aberto) .menu-lateral__alternar {
+  display: block !important;
+  position: fixed !important;
+  top: 2.25rem !important;
+  left: max(1.75rem, calc(50vw - 15rem + 1.75rem)) !important;
+  z-index: 60;
+  width: auto !important;
+  height: auto !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* menu aberto: botão vai para o canto direito do menu */
+.menu-lateral.aberto .menu-lateral__alternar,
+.menu-lateral.is-open .menu-lateral__alternar,
+.menu-lateral--aberto .menu-lateral__alternar {
+  position: static !important;
+}
+
+/* campo "Para onde vamos" maior e com sombra embaixo */
+.chat {
+  min-height: 3.75rem;
+  padding: 1.125rem 1.25rem 1.125rem 1.5rem !important;
+  box-shadow:
+    0 0.75rem 1.75rem rgba(0, 0, 0, 0.55),
+    0 0.25rem 0.5rem rgba(0, 0, 0, 0.35) !important;
+}
+
+.chat textarea {
+  height: 1.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+
+:root {
+  --pl-texto: #f1f1f5;
+  --pl-suave: #a9a9bb;
+  --pl-cartao: #1f1f2b;
+  --pl-cartao-destaque: linear-gradient(160deg, #25233a, #1c1c28);
+  --pl-borda: #2c2c3d;
+  --pl-selo: rgba(162, 140, 248, 0.16);
+  --pl-sombra: 0 0.75rem 1.75rem rgba(0, 0, 0, 0.45);
+}
+
+/* =========================================================
+   TELA DE PLANOS (planos.html) — formato mobile
+   ========================================================= */
+.planos {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 6rem 1.5rem 3rem;
+  min-height: 100dvh;
+  background: none !important;
+  color: var(--pl-texto);
+}
+.planos .voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 1.5rem;
+  color: var(--pl-suave) !important;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.planos .voltar::before {
+  content: '←';
+}
+.planos .voltar:hover {
+  color: var(--cor-lilas) !important;
+}
+
+.planos__topo {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.planos__topo h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.625rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--pl-texto);
+}
+.planos__topo p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--pl-suave);
+}
+
+.aviso-em-breve {
+  margin: 0 0 1.5rem;
+  padding: 0.875rem 1rem;
+  border-radius: 1rem;
+  background: var(--pl-cartao);
+  border: 0.0625rem solid var(--cor-lilas);
+  color: var(--pl-texto);
+  font-size: 0.875rem;
+  text-align: center;
+}
+.aviso-em-breve[hidden] {
+  display: none;
+}
+
+.lista-planos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.plano {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem 1.375rem;
+  border-radius: 1.5rem;
+  background: var(--pl-cartao) !important;
+  border: 0.0625rem solid var(--pl-borda);
+  box-shadow: var(--pl-sombra);
+  color: var(--pl-texto);
+}
+.plano--pro {
+  border: 0.125rem solid var(--cor-lilas);
+  background: var(--pl-cartao-destaque) !important;
+}
+
+.plano__nome {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--pl-texto);
+}
+.plano__selo {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 62.5rem;
+  background: var(--pl-selo);
+  color: var(--cor-lilas);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.plano__preco {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--cor-lilas-claro), var(--cor-lilas));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.plano__periodo {
+  font-size: 0.875rem;
+  font-weight: 500;
+  -webkit-text-fill-color: var(--pl-suave);
+}
+
+.plano__recursos {
+  list-style: none;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.plano__recursos li {
+  position: relative;
+  padding-left: 1.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--pl-texto);
+}
+.plano__recursos li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--pl-selo);
+  color: var(--cor-lilas);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-top: 0.125rem;
+}
+
+.plano__botao {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: auto;
+  border: 0;
+  border-radius: 62.5rem;
+  background: linear-gradient(90deg, #c3b5ff, #a28cf8 50%, #6d50de) !important;
+  color: #fff !important;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0.5rem 1.25rem rgba(109, 80, 222, 0.3);
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+.plano__botao:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-0.0625rem);
+}
+.plano__botao:focus-visible {
+  outline: 0.1875rem solid var(--cor-lilas);
+  outline-offset: 0.1875rem;
+}
+.plano__botao:disabled {
+  background: var(--pl-selo) !important;
+  color: var(--pl-suave) !important;
+  box-shadow: none;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plano__botao {
+    transition: none;
+  }
+}
