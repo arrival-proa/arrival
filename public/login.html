@@ -8,25 +8,29 @@
       name="description"
       content="Entre na sua conta do Arrival para conversar com a Ari e ver seus roteiros."
     />
+    <link rel="icon" href="assets/img/ai-gradient.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap"
+    />
     <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/login.css" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/componentes.css" />
+    <link rel="stylesheet" href="css/telas/acesso.css" />
   </head>
-  <body class="pagina-acesso">
+  <body>
     <main id="conteudo" class="acesso">
       <div class="acesso__formularios">
         <a href="index.html" class="acesso__simbolo">
-          <img src="assets/img/simbolo-arrival.png" alt="Arrival, página inicial" width="72" height="52" />
+          <img src="assets/img/ai-gradient.svg" alt="Arrival, página inicial" width="72" height="54" />
         </a>
 
+        <!-- 1. Entrar -->
         <section id="bloco-entrar" class="acesso__bloco" aria-labelledby="titulo-entrar">
-          <div class="texto-1">
           <h1 id="titulo-entrar">Boas-vindas ao Arrival!</h1>
-          <p>Realize seu login abaixo</p>
-          </div>
+          <p class="acesso__subtitulo">Realize seu login abaixo</p>
+
           <form id="formulario-entrar" class="formulario" action="#" method="post">
             <div class="formulario__campo">
               <label for="entrar-email">Email</label>
@@ -48,25 +52,35 @@
                 autocomplete="current-password"
                 minlength="8"
                 required
+                placeholder="Digite sua senha"
               />
-              <button type="button" class="mostrar-senha" aria-controls="entrar-senha" aria-pressed="false">
-                Mostrar senha
+              <button
+                type="button"
+                class="mostrar-senha"
+                aria-controls="entrar-senha"
+                aria-pressed="false"
+                aria-label="Mostrar senha"
+              >
+                <span class="icone icone--mostrar-senha" aria-hidden="true"></span>
               </button>
             </div>
             <p id="erro-entrar" class="formulario__erro" role="alert" hidden></p>
-            <button type="submit" class="botao-principal">Continuar</button>
+            <button type="submit" class="botao botao--principal botao--largo">Continuar</button>
           </form>
 
-          <p>Esqueceu sua senha? <a href="login.html?modo=recuperar">Redefinir</a></p>
-          <p>Ainda não possui conta? <a href="cadastro.html">Crie aqui</a></p>
+          <p>Esqueceu sua senha? <a href="login.html?modo=recuperar" class="link">Redefinir</a></p>
+          <p>Ainda não possui conta? <a href="cadastro.html" class="link">Crie aqui</a></p>
 
-          <p class="separador"><span>Ou</span></p>
-          <button type="button" class="botao-google">Entrar com Google</button>
+          <p class="separador">Ou</p>
+          <button type="button" class="botao botao--contorno botao--largo botao-google">
+            Entrar com Google
+          </button>
         </section>
 
+        <!-- 2. Recuperar senha (login.html?modo=recuperar) -->
         <section id="bloco-recuperar" class="acesso__bloco" aria-labelledby="titulo-recuperar" hidden>
           <h1 id="titulo-recuperar">Recuperar senha</h1>
-          <p>Informe seu email para receber um link de redefinição de senha.</p>
+          <p class="acesso__subtitulo">Informe seu email para receber um link de redefinição de senha.</p>
 
           <form id="formulario-recuperar" class="formulario" action="#" method="post">
             <div class="formulario__campo">
@@ -80,10 +94,11 @@
                 required
               />
             </div>
-            <button type="submit" class="botao-principal">Enviar link</button>
+            <p id="erro-recuperar" class="formulario__erro" role="alert" hidden></p>
+            <button type="submit" class="botao botao--principal botao--largo">Enviar link</button>
           </form>
 
-          <div id="aviso-recuperar" class="aviso-enviado" role="status" hidden>
+          <div id="aviso-recuperar" class="aviso" role="status" hidden>
             <h2>Email enviado!</h2>
             <p>
               Enviamos um link de redefinição de senha para seu e-mail. Verifique sua caixa de entrada e
@@ -91,9 +106,10 @@
             </p>
           </div>
 
-          <p><a href="login.html">Retornar ao login</a></p>
+          <p><a href="login.html" class="link">Retornar ao login</a></p>
         </section>
 
+        <!-- 3. Nova senha (o link do e-mail abre login.html?modo=nova-senha) -->
         <section id="bloco-nova-senha" class="acesso__bloco" aria-labelledby="titulo-nova-senha" hidden>
           <h1 id="titulo-nova-senha">Criar nova senha</h1>
 
@@ -109,19 +125,26 @@
                 required
                 aria-describedby="dica-nova-senha"
               />
-              <button type="button" class="mostrar-senha" aria-controls="nova-senha" aria-pressed="false">
-                Mostrar senha
+              <button
+                type="button"
+                class="mostrar-senha"
+                aria-controls="nova-senha"
+                aria-pressed="false"
+                aria-label="Mostrar senha"
+              >
+                <span class="icone icone--mostrar-senha" aria-hidden="true"></span>
               </button>
               <p id="dica-nova-senha" class="formulario__dica">Mínimo de 8 caracteres.</p>
             </div>
             <p id="erro-nova-senha" class="formulario__erro" role="alert" hidden></p>
-            <button type="submit" class="botao-principal">Salvar nova senha</button>
+            <button type="submit" class="botao botao--principal botao--largo">Salvar nova senha</button>
           </form>
         </section>
       </div>
 
+      <!-- Painel com a logo: decorativo -->
       <div class="acesso__ilustracao" aria-hidden="true">
-        <img src="assets/img/logo-arrival.png" alt="" width="450" height="118" />
+        <img src="assets/img/arrival-gradient.svg" alt="" width="450" height="120" />
       </div>
     </main>
 

@@ -8,25 +8,22 @@
       name="description"
       content="Crie sua conta grátis no Arrival e planeje viagens conversando com a Ari."
     />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/componentes.css" />
-
+    <link rel="icon" href="assets/img/ai-gradient.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap"
     />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/componentes.css" />
+    <link rel="stylesheet" href="css/telas/acesso.css" />
   </head>
-  <body class="pagina-acesso">
+  <body>
     <main id="conteudo" class="acesso acesso--invertido">
-      <div class="acesso__ilustracao" aria-hidden="true">
-        <img src="assets/img/arrival-gradient.svg" alt="" width="450" height="118" />
-      </div>
-
       <div class="acesso__formularios">
         <a href="index.html" class="acesso__simbolo">
-          <img src="assets/img/ai-gradient.svg" alt="Arrival, página inicial" width="72" height="52" />
+          <img src="assets/img/ai-gradient.svg" alt="Arrival, página inicial" width="72" height="54" />
         </a>
 
         <section class="acesso__bloco" aria-labelledby="titulo-cadastro">
@@ -44,7 +41,7 @@
                 required
                 aria-describedby="erro-email"
               />
-              <p id="erro-email" class="campo-erro" role="alert" hidden></p>
+              <p id="erro-email" class="formulario__erro" role="alert" hidden></p>
             </div>
             <div class="formulario__campo">
               <label for="cadastro-nome">Nome</label>
@@ -53,12 +50,12 @@
                 id="cadastro-nome"
                 name="nome"
                 autocomplete="name"
-                maxlength="80"
                 placeholder="Digite seu nome completo"
                 required
                 aria-describedby="erro-nome"
+                maxlength="80"
               />
-              <p id="erro-nome" class="campo-erro" role="alert" hidden></p>
+              <p id="erro-nome" class="formulario__erro" role="alert" hidden></p>
             </div>
             <div class="formulario__campo formulario__campo--senha">
               <label for="cadastro-senha">Senha</label>
@@ -68,17 +65,24 @@
                 name="senha"
                 autocomplete="new-password"
                 minlength="8"
-                placeholder="Defina sua senha"
                 required
+                placeholder="Defina sua senha"
                 aria-describedby="dica-senha erro-senha"
               />
-              <button type="button" class="mostrar-senha" aria-controls="cadastro-senha" aria-pressed="false">
-                Mostrar senha
+              <button
+                type="button"
+                class="mostrar-senha"
+                aria-controls="cadastro-senha"
+                aria-pressed="false"
+                aria-label="Mostrar senha"
+              >
+                <span class="icone icone--mostrar-senha" aria-hidden="true"></span>
               </button>
               <p id="dica-senha" class="formulario__dica">Mínimo de 8 caracteres.</p>
-              <p id="erro-senha" class="campo-erro" role="alert" hidden></p>
+              <p id="erro-senha" class="formulario__erro" role="alert" hidden></p>
             </div>
 
+            <!-- Aceite obrigatório: o auth.js grava a data em perfis.termos_aceitos_em -->
             <div class="formulario__aceite">
               <input
                 type="checkbox"
@@ -88,27 +92,41 @@
                 aria-describedby="erro-termos"
               />
               <label for="cadastro-termos">Li e aceito os termos de uso e a política de privacidade</label>
-              <button type="button" class="botao-termos" aria-haspopup="dialog" aria-controls="janela-termos">
+              <button
+                type="button"
+                class="link botao-termos"
+                aria-haspopup="dialog"
+                aria-controls="janela-termos"
+              >
                 Ler os termos
               </button>
+              <p id="erro-termos" class="formulario__erro" role="alert" hidden></p>
             </div>
-            <p id="erro-termos" class="campo-erro" role="alert" hidden></p>
+
             <p id="erro-cadastro" class="formulario__erro" role="alert" hidden></p>
-            <p id="sucesso-cadastro" class="formulario__sucesso" role="status" hidden></p>
-            <button type="submit" class="botao-principal">Criar conta</button>
+            <div id="sucesso-cadastro" class="aviso aviso--sucesso" role="status" hidden></div>
+            <button type="submit" class="botao botao--principal botao--largo">Criar conta</button>
           </form>
 
-          <p>Já possui uma conta? <a href="login.html">Entrar</a></p>
+          <p>Já possui uma conta? <a href="login.html" class="link">Entrar</a></p>
 
-          <p class="separador"><span>Ou</span></p>
-          <button type="button" class="botao-google">Entrar com Google</button>
+          <p class="separador">Ou</p>
+          <button type="button" class="botao botao--contorno botao--largo botao-google">
+            Entrar com Google
+          </button>
         </section>
+      </div>
+
+      <!-- Painel com a logo: decorativo (no cadastro fica à esquerda) -->
+      <div class="acesso__ilustracao" aria-hidden="true">
+        <img src="assets/img/arrival-gradient.svg" alt="" width="450" height="120" />
       </div>
     </main>
 
-    <dialog id="janela-termos" class="janela-termos" aria-labelledby="titulo-termos">
+    <!-- Termos de uso: não têm página própria. Abrem nesta janela no cadastro e no perfil. -->
+    <dialog id="janela-termos" class="janela" aria-labelledby="titulo-termos">
       <h2 id="titulo-termos">Termos de uso e privacidade</h2>
-      <p>Versão provisória. O texto final será revisado pela equipe.</p>
+      <p>Versão provisória para o protótipo acadêmico. O texto final será revisado pela equipe.</p>
 
       <h3>O que é o Arrival</h3>
       <p>
@@ -135,7 +153,7 @@
       <p>Cada plano tem um limite de roteiros e de buscas, descrito na página de planos.</p>
 
       <form method="dialog">
-        <button type="submit">Fechar</button>
+        <button type="submit" class="botao botao--principal">Fechar</button>
       </form>
     </dialog>
 
