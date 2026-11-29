@@ -1,238 +1,68 @@
-/* ==========================================================
-   ARRIVAL · base.css
-   Variáveis do tema, reset e tipografia. Vale para todas as telas.
+/* ======================================
+    ARRIVAL - BASE
+    fundamentos visuais
+========================================== */
 
-   Regras do projeto:
-   - Cor, fonte, raio e sombra só por variável (var(--...)).
-     Cor escrita direto (#a28cf8) só aqui dentro.
-   - Tema escuro é o padrão. O claro liga com <html data-tema="claro">
-     (o tema.js coloca e lembra a escolha).
-   - Desktop first: o CSS base é o desktop; telas menores entram com
-     @media (max-width: 64rem) e @media (max-width: 48rem).
-   ========================================================== */
+@import url(https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Outfit:wght@100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap);
 
 :root {
   color-scheme: dark;
+  --fonte-título: 'Outfit', sans-serif;
+  --fonte-texto: 'Plus Jakarta Sans', sans-serif;
 
-  /* ---------- Fontes ---------- */
-  --fonte-titulo: 'Outfit', system-ui, sans-serif;
-  --fonte-texto: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --cor-principal: #0c0a16;
+  --cor-secundaria: #1c192b;
+  --cor-icones: #8081a8;
 
-  /* ---------- Cores do tema escuro ---------- */
-  --cor-fundo: #0c0a13; /* fundo da página */
-  --cor-superficie: #1c192b; /* menu lateral, cards, painéis */
-  --cor-superficie-2: #201b39; /* cards por cima de outra superfície */
-  --cor-hover: #2b2451; /* fundo ao passar o mouse */
-  --cor-mensagem-usuario: #302548; /* balão de quem está usando */
-
-  --cor-titulo: #e1e4f8;
+  --cor-título: #e1e4f8;
   --cor-texto: #e1e4f8;
-  --cor-texto-suave: #a5a0cd;
-  --cor-icones: #8081a8;
-  --cor-placeholder: #b5b2c0;
 
-  --cor-borda: #9690ad;
-  --cor-borda-suave: rgba(162, 140, 248, 0.16);
-
-  --cor-destaque: #a28cf8; /* lilás da marca: links, ícones ativos */
-  --cor-destaque-forte: #6d50de; /* fim do degradê, hover de botão */
-  --cor-sobre-destaque: #ffffff; /* texto em cima do degradê */
-  --cor-selo-fundo: #e7deff;
-  --cor-selo-texto: #7655d8;
-
-  --cor-erro: #f87171;
-  --cor-sucesso: #4ade80;
-  --cor-alerta: #fbbf24;
-
-  --gradiente-principal: linear-gradient(90deg, #a28cf8 0%, #6d50de 100%);
-  --gradiente-crew: linear-gradient(90deg, #a28cf8 0%, #ba6fdb 100%);
-
-  /* ---------- Sombras ---------- */
-  --sombra-elemento: 0.125rem 0 0.75rem #0c0a13; /* botões e campos "flutuando" */
-  --sombra-card: 0 0.875rem 2.25rem rgba(0, 0, 0, 0.35);
-  --sombra-flutuante: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.5);
-  --anel-foco: 0 0 0 0.1875rem rgba(162, 140, 248, 0.25);
-  --fundo-janela: rgba(6, 5, 14, 0.72); /* atrás do dialog */
-
-  /* ---------- Raios ---------- */
-  --raio-pilula: 999px;
-  --raio-card: 1.375rem;
-  --raio-campo: 1.5rem;
-  --raio-pequeno: 0.75rem;
-
-  /* ---------- Espaços ---------- */
-  --espaco-1: 0.25rem;
-  --espaco-2: 0.5rem;
-  --espaco-3: 0.75rem;
-  --espaco-4: 1rem;
-  --espaco-5: 1.5rem;
-  --espaco-6: 2rem;
-  --espaco-7: 3rem;
-
-  /* ---------- Tamanhos de texto ---------- */
-  --texto-mini: 0.75rem;
-  --texto-pequeno: 0.875rem;
-  --texto-normal: 1rem;
-  --texto-grande: 1.25rem;
-  --titulo-pagina: 1.875rem;
-  --titulo-destaque: 2.5rem;
-
-  /* ---------- Medidas fixas ---------- */
-  --altura-campo: 4rem;
-  --altura-botao: 3rem;
-  --largura-menu: 3.75rem;
-  --largura-menu-aberto: 19.875rem;
-  --largura-conteudo: 58.75rem;
-
-  /* ---------- Movimento ---------- */
   --transicao: 180ms ease;
-  --transicao-menu: 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  --largura-menu: 76px;
 }
 
-[data-tema='claro'] {
-  color-scheme: light;
-
-  --cor-fundo: #e7e5ec;
-  --cor-superficie: #f7f8fd;
-  --cor-superficie-2: #ffffff;
-  --cor-hover: #e4ddff;
-  --cor-mensagem-usuario: #e4ddff;
-
-  --cor-titulo: #1b132a;
-  --cor-texto: #1b132a;
-  --cor-texto-suave: #6b6880;
-  --cor-icones: #8081a8;
-  --cor-placeholder: #838383;
-
-  --cor-borda: #bdb3d7;
-  --cor-borda-suave: rgba(122, 90, 248, 0.18);
-
-  --cor-destaque: #7a5af8;
-
-  --cor-erro: #dc2626;
-  --cor-sucesso: #15803d;
-  --cor-alerta: #b45309;
-
-  --sombra-elemento: 0.125rem 0 0.75rem rgba(27, 19, 42, 0.08);
-  --sombra-card: 0 0.875rem 2.25rem rgba(27, 19, 42, 0.08);
-  --sombra-flutuante: 0 0.25rem 1.25rem rgba(27, 19, 42, 0.15);
-  --anel-foco: 0 0 0 0.1875rem rgba(122, 90, 248, 0.25);
-  --fundo-janela: rgba(27, 19, 42, 0.4);
-}
-
-/* ---------- Reset ---------- */
-
-*,
-*::before,
-*::after {
+* {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-}
-
-ul,
-ol {
   list-style: none;
-}
-
-img,
-svg {
-  display: block;
-  max-width: 100%;
-}
-
-a {
-  color: inherit;
   text-decoration: none;
 }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
-  color: inherit;
-}
-
-button {
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
-/* display: flex/grid em uma classe anularia o atributo hidden */
-[hidden] {
-  display: none !important;
-}
-
-/* ---------- Página ---------- */
-
-html {
-  -webkit-text-size-adjust: 100%;
+html,
+body {
+  height: 100%;
 }
 
 body {
-  min-height: 100dvh;
-  display: flex;
-  font-family: var(--fonte-texto);
-  font-size: var(--texto-normal);
-  line-height: 1.5;
+  background: var(--cor-principal);
   color: var(--cor-texto);
-  background: url('../assets/img/background-dark-desktop.webp') center / cover no-repeat fixed
-    var(--cor-fundo);
-}
-
-/* url() fica fora das variáveis de propósito: caminho relativo dentro de
-   variável é resolvido de um jeito diferente em cada navegador. */
-[data-tema='claro'] body {
-  background-image: url('../assets/img/background-light-desktop.webp');
+  display: flex;
+  min-height: 100vh;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--fonte-titulo);
-  color: var(--cor-titulo);
-  line-height: 1.2;
+  font-family: var(--fonte-título);
 }
 
-/* ---------- Acessibilidade ---------- */
-
-:focus-visible {
-  outline: 0.125rem solid var(--cor-destaque);
-  outline-offset: 0.1875rem;
+a,
+p,
+li {
+  font-family: var(--fonte-texto);
 }
 
-/* Some da tela, mas o leitor de tela lê */
-.so-leitor {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+button {
+  font-family: var(--fonte-texto);
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
-}
-
-@media (max-width: 48rem) {
-  body {
-    background-image: url('../assets/img/background-dark-mobile.webp');
-    background-attachment: scroll;
-  }
-
-  [data-tema='claro'] body {
-    background-image: url('../assets/img/background-light-mobile.webp');
-  }
+button,
+a {
+  background: transparent;
+  border: none;
 }
