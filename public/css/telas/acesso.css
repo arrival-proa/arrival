@@ -1,10 +1,3 @@
-/* ==========================================================
-   ARRIVAL · telas/acesso.css
-   Login (login.html) e cadastro (cadastro.html).
-   Duas colunas: formulário + painel ilustrado com a logo.
-   No cadastro (.acesso--invertido) o painel fica à esquerda.
-   ========================================================== */
-
 .acesso {
   flex: 1;
   display: flex;
@@ -16,8 +9,6 @@
   flex-direction: row-reverse;
   background-color: transparent;
 }
-
-/* ---------- Coluna do formulário ---------- */
 
 .acesso__formularios {
   flex: 0 0 46%;
@@ -70,7 +61,6 @@
   text-align: left !important;
 }
 
-/* Cadastro: símbolo e título centralizados, como no Figma */
 .acesso--invertido .acesso__simbolo img {
   margin: 0 auto;
 }
