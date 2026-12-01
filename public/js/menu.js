@@ -1,4 +1,11 @@
-// Side bar
+// js/menu.js · menu lateral: abrir/fechar, conversas recentes (renomear, excluir)
+// e rodapé com o usuário logado.
+
+import { supabase } from './supabase.js';
+import { usuarioAtual, buscarPerfil, sair } from './auth.js';
+import { iniciais } from './ui.js';
+
+const NOMES_DOS_PLANOS = { gratuito: 'Plano Essencial', pro: 'Plano Pro', crew: 'Plano Crew' };
 
 const CHAVE_SIDEBAR = 'arrival_sidebar_aberta';
 const CHAVE_CONVERSA_SELECIONADA = 'arrival_conversa_selecionada';
@@ -321,54 +328,97 @@ botaoNovoChat?.addEventListener('click', () => {
   limparSelecaoConversas();
 });
 
-/* ---------- Estado de login ---------- */
+/* ---------- Estado de login (Supabase) ---------- */
 
-// Troque por sua verificação real (token, sessão, API...)
-function usuarioEstaLogado() {
-  return lerStorage('arrival_logado') === 'true';
-}
-
-function atualizarRodapeUsuario() {
+// Mostra foto, nome e plano no rodapé, ou o botão "Fazer login".
+function preencherRodapeUsuario(perfil, usuario) {
   const rodape = document.querySelector('.menu-lateral__usuario');
-  rodape?.setAttribute('data-logado', String(usuarioEstaLogado()));
+  rodape?.setAttribute('data-logado', String(Boolean(usuario)));
+  if (!usuario) return;
+
+  const nome = perfil?.nome || usuario.email;
+  document.querySelectorAll('.usuario__nome').forEach((el) => (el.textContent = nome));
+  document
+    .querySelectorAll('.usuario__plano')
+    .forEach((el) => (el.textContent = NOMES_DOS_PLANOS[perfil?.plano] || ''));
+  document.querySelectorAll('.usuario__foto').forEach((el) => {
+    el.style.backgroundImage = perfil?.foto_url ? `url("${encodeURI(perfil.foto_url)}")` : '';
+    el.textContent = perfil?.foto_url ? '' : iniciais(nome);
+  });
 }
+
+// Quem entrou pelo Google não marcou a caixa dos termos: pede o aceite uma vez.
+function pedirAceiteDosTermos(usuario) {
+  const janela = document.createElement('dialog');
+  janela.className = 'janela';
+  janela.setAttribute('aria-labelledby', 'titulo-aceite');
+
+  const titulo = document.createElement('h2');
+  titulo.id = 'titulo-aceite';
+  titulo.textContent = 'Antes de continuar';
+
+  const texto = document.createElement('p');
+  texto.textContent =
+    'Para usar o Arrival, aceite os termos de uso e a política de privacidade. ' +
+    'Guardamos seu nome, e-mail, foto, conversas e roteiros só para o serviço funcionar.';
+
+  const form = document.createElement('form');
+  form.method = 'dialog';
+  const recusar = document.createElement('button');
+  recusar.type = 'button';
+  recusar.className = 'botao botao--contorno';
+  recusar.textContent = 'Sair';
+  const aceitar = document.createElement('button');
+  aceitar.type = 'submit';
+  aceitar.className = 'botao botao--principal';
+  aceitar.textContent = 'Li e aceito';
+  form.append(recusar, ' ', aceitar);
+
+  janela.append(titulo, texto, form);
+  document.body.append(janela);
+  janela.addEventListener('cancel', (evento) => evento.preventDefault()); // Esc não fecha
+  recusar.addEventListener('click', sair);
+  form.addEventListener('submit', async () => {
+    await supabase
+      .from('perfis')
+      .update({ termos_aceitos_em: new Date().toISOString() })
+      .eq('id', usuario.id);
+  });
+  janela.showModal();
+}
+
+document.getElementById('botao-sair')?.addEventListener('click', sair);
+
+/* ---------- Celular: fechar o menu com Esc ou clicando fora ---------- */
+
+const telaPequena = window.matchMedia('(max-width: 64rem)');
+
+document.addEventListener('keydown', (evento) => {
+  if (evento.key === 'Escape' && sidebar?.classList.contains('aberto') && telaPequena.matches) {
+    aplicarEstadoSidebar(false);
+    botaoAlternar?.focus();
+  }
+});
+
+document.addEventListener('click', (evento) => {
+  if (telaPequena.matches && sidebar?.classList.contains('aberto') && !sidebar.contains(evento.target)) {
+    aplicarEstadoSidebar(false);
+  }
+});
 
 /* ---------- Início ---------- */
 
-function iniciarMenu() {
+async function iniciarMenu() {
   carregarEstadoSidebar();
+  // No celular o menu sempre começa fechado, senão cobre a tela ao trocar de página
+  if (telaPequena.matches) aplicarEstadoSidebar(false, { animar: false });
   aplicarPersonalizacoes();
   sincronizarConversaAtiva();
-  atualizarRodapeUsuario();
+
+  const usuario = await usuarioAtual();
+  const perfil = await buscarPerfil(usuario);
+  preencherRodapeUsuario(perfil, usuario);
+  if (usuario && perfil && !perfil.termos_aceitos_em) pedirAceiteDosTermos(usuario);
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', iniciarMenu);
-} else {
-  iniciarMenu();
-}
-
-/* ---------- Nome e foto salvos no perfil ---------- */
-
-document.addEventListener('DOMContentLoaded', () => {
-  try {
-    const { nome, foto } = JSON.parse(localStorage.getItem('arrival_perfil_local') || '{}');
-    if (!nome && !foto) return;
-
-    if (nome) {
-      document.querySelectorAll('.usuario__nome').forEach((el) => {
-        el.textContent = nome;
-      });
-    }
-
-    const partes = (nome || '').trim().split(/\s+/);
-    const iniciais = ((partes[0]?.[0] || '') + (partes[1]?.[0] || partes[0]?.[1] || '') || '?').toUpperCase();
-
-    document.querySelectorAll('.usuario__foto').forEach((el) => {
-      el.style.background = foto ? `url("${foto}") center / cover no-repeat` : '';
-      el.textContent = foto ? '' : iniciais;
-    });
-  } catch (err) {
-    console.warn('Erro ao carregar dados do usuário:', err);
-  }
-});
+iniciarMenu();
