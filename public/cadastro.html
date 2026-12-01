@@ -8,6 +8,12 @@
       name="description"
       content="Crie sua conta grátis no Arrival e planeje viagens conversando com a Ari."
     />
+    <!-- Aplica o tema salvo antes do CSS carregar, para a tela não piscar (o botão fica no tema.js) -->
+    <script>
+      try {
+        if (localStorage.getItem('arrival_tema') === 'claro') document.documentElement.dataset.tema = 'claro';
+      } catch {}
+    </script>
     <link rel="icon" href="assets/img/ai-gradient.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

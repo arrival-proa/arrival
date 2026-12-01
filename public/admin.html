@@ -6,6 +6,12 @@
     <title>Painel do admin · Arrival</title>
     <meta name="description" content="Números gerais de uso do Arrival, sem dados pessoais." />
     <meta name="robots" content="noindex" />
+    <!-- Aplica o tema salvo antes do CSS carregar, para a tela não piscar (o botão fica no tema.js) -->
+    <script>
+      try {
+        if (localStorage.getItem('arrival_tema') === 'claro') document.documentElement.dataset.tema = 'claro';
+      } catch {}
+    </script>
     <link rel="icon" href="assets/img/ai-gradient.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
