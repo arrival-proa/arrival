@@ -62,6 +62,8 @@ Os termos de uso não têm tela própria: o aceite fica no cadastro e o texto ab
 
 ## Rodar no seu computador
 
+> Primeira vez configurando Supabase, Vercel, Google ou SerpApi? Siga [docs/configuracao.md](docs/configuracao.md).
+
 Pré-requisitos: **Node.js 22+**, **Git** e uma conta na **Vercel**.
 
 ```bash
