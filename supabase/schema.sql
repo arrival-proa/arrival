@@ -10,7 +10,7 @@ create table if not exists public.perfis (
   admin             boolean not null default false,
   plano             text not null default 'gratuito'
                       check (plano in ('gratuito', 'pro', 'crew')),
-  tour_visto        boolean not null default false,
+  boas_vindas_vista boolean not null default false,   -- já viu a mensagem inicial da Ari
   termos_aceitos_em timestamptz,
   criado_em         timestamptz not null default now()
 );
@@ -124,8 +124,10 @@ create index if not exists erros_quando_idx on public.erros (quando desc);
 -- ---------------------------------------------------------------------
 
 -- 2.1 Cria o perfil sozinho quando alguém se cadastra.
--- O front manda nome e data de aceite dos termos em options.data do signUp:
+-- Cadastro por e-mail: o front manda nome e data de aceite dos termos em options.data do signUp:
 --   supabase.auth.signUp({ email, password, options: { data: { nome, termos_aceitos_em } } })
+-- Entrar com Google: o Google manda full_name e avatar_url; o aceite dos termos
+-- é gravado pelo front no primeiro acesso (perfis.termos_aceitos_em).
 create or replace function public.criar_perfil()
 returns trigger
 language plpgsql
@@ -133,10 +135,13 @@ security definer
 set search_path = ''
 as $$
 begin
-  insert into public.perfis (id, nome, termos_aceitos_em)
+  insert into public.perfis (id, nome, foto_url, termos_aceitos_em)
   values (
     new.id,
-    left(new.raw_user_meta_data ->> 'nome', 80),
+    left(coalesce(new.raw_user_meta_data ->> 'nome',
+                  new.raw_user_meta_data ->> 'full_name',
+                  new.raw_user_meta_data ->> 'name'), 80),
+    new.raw_user_meta_data ->> 'avatar_url',
     nullif(new.raw_user_meta_data ->> 'termos_aceitos_em', '')::timestamptz
   )
   on conflict (id) do nothing;
@@ -613,7 +618,7 @@ grant select, delete on public.crew_convites to authenticated;
 -- No perfil, o usuário só pode mudar estes campos.
 -- admin e plano ficam de fora: só mudam pelo painel do Supabase ou pelo back-end.
 grant select on public.perfis to authenticated;
-grant update (nome, foto_url, tour_visto, termos_aceitos_em) on public.perfis to authenticated;
+grant update (nome, foto_url, boas_vindas_vista, termos_aceitos_em) on public.perfis to authenticated;
 
 -- Funções internas não podem ser chamadas pelo site.
 revoke execute on function public.registrar_buscas(uuid, integer) from public, anon, authenticated;
