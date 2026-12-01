@@ -1,8 +1,18 @@
-/* =====================================
-                VARIAVÉIS 
-======================================= */
+// js/perfil.js · tela de perfil: foto, nome, e-mail, senha e plano atual.
+// Salva no Supabase: nome e foto na tabela perfis; e-mail e senha no Auth;
+// a foto vai para o bucket "avatares", na pasta com o id do usuário.
 
-const CHAVE_STORAGE = 'arrival_perfil_local';
+import { supabase } from './supabase.js';
+import { exigirLogin } from './auth.js';
+import { mostrarAviso, ligarMostrarSenha, ligarJanelaTermos, definirCarregando, traduzirErro } from './ui.js';
+
+const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
+const TAMANHO_MAX_MB = 8; // a foto é reduzida para 512x512 antes de enviar (fica bem abaixo dos 2 MB do bucket)
+const NOMES_DOS_PLANOS = {
+  gratuito: 'Plano Essencial',
+  pro: 'Plano Arrival Pro',
+  crew: 'Plano Arrival Crew',
+};
 
 const fotoImg = document.getElementById('perfil-foto');
 const arquivoInput = document.getElementById('perfil-arquivo-foto');
@@ -10,87 +20,27 @@ const formPerfil = document.getElementById('formulario-perfil');
 const nomeInput = document.getElementById('perfil-nome');
 const emailInput = document.getElementById('perfil-email');
 const senhaInput = document.getElementById('perfil-nova-senha');
-const avisoEl = document.getElementById('aviso-perfil');
-const botaoMostrarSenha = document.querySelector('.mostrar-senha');
-const botaoTermos = document.querySelector('.botao-termos');
-const janelaTermos = document.getElementById('janela-termos');
-const planoTituloEl = document.getElementById('plano-atual');
-const secaoCrewEl = document.getElementById('secao-crew');
+const aviso = document.getElementById('aviso-perfil');
+const planoTitulo = document.getElementById('plano-atual');
+const secaoCrew = document.getElementById('secao-crew');
+const botaoSalvar = formPerfil.querySelector('button[type="submit"]');
 
-const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
-const TAMANHO_MAX_MB = 8;
+let fotoPendente = null; // Blob da foto nova, enviada só ao clicar em "Salvar alterações"
 
-let fotoDataUrlPendente = null;
-let estadoAtual = {
-  nome: '',
-  email: '',
-  foto: '',
-  plano: 'gratuito',
-};
+const { usuario, perfil } = await exigirLogin();
 
-//FUNÇÃO MOSTRAR AVISO PARA FEEDBACK VISUAL
+/* ---------- Preencher a tela ---------- */
 
-function mostrarAviso(mensagem, tipo = 'info') {
-  if (!avisoEl) return;
-  avisoEl.textContent = mensagem;
-  avisoEl.dataset.tipo = tipo;
-  avisoEl.hidden = !mensagem;
-}
+nomeInput.value = perfil?.nome ?? '';
+emailInput.value = usuario.email ?? '';
+if (perfil?.foto_url) fotoImg.src = perfil.foto_url;
+planoTitulo.textContent = NOMES_DOS_PLANOS[perfil?.plano] ?? NOMES_DOS_PLANOS.gratuito;
+secaoCrew.hidden = perfil?.plano !== 'crew';
 
-// Aplica atualização da sidebar ao alterar o nome e foto
+ligarMostrarSenha();
+ligarJanelaTermos();
 
-function atualizarSidebar({ nome, foto } = {}) {
-  if (nome) {
-    document.querySelectorAll('.usuario__nome').forEach((el) => {
-      el.textContent = nome;
-    });
-  }
-
-  const [primeiro = '', segundo = ''] = (nome || '').trim().split(/\s+/);
-  const iniciais = (primeiro[0] || segundo[0] || '?') + (segundo[0] || primeiro[1] || '');
-
-  document.querySelectorAll('.usuario__foto').forEach((el) => {
-    el.style.backgroundImage = foto ? `url("${foto}")` : '';
-    el.style.backgroundSize = foto ? 'cover' : '';
-    el.style.backgroundPosition = foto ? 'center' : '';
-    el.textContent = foto ? '' : iniciais.toUpperCase();
-  });
-}
-
-// Atualização do plano
-
-function atualizarPlano(plano = 'gratuito') {
-  const mapa = {
-    gratuito: 'Plano Essencial', // no banco o plano grátis se chama 'gratuito'
-    pro: 'Plano Arrival Pro',
-    crew: 'Plano Arrival Crew',
-  };
-  const chave = String(plano).toLowerCase();
-  if (planoTituloEl) planoTituloEl.textContent = mapa[chave] || 'Plano Essencial';
-  if (secaoCrewEl) secaoCrewEl.hidden = chave !== 'crew';
-}
-
-// A função carregarEstadoLocal() lê os dados salvos no localStorage quando a tela abre e preenche os campos do formulário, a foto, a sidebar e o plano com o estado atual.
-
-function carregarEstadoLocal() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE_STORAGE) || 'null');
-    if (salvo) {
-      estadoAtual = { ...estadoAtual, ...salvo };
-    }
-  } catch (err) {
-    console.warn('Não foi possível ler o perfil local:', err);
-  }
-
-  if (nomeInput && estadoAtual.nome) nomeInput.value = estadoAtual.nome;
-  if (emailInput && estadoAtual.email) emailInput.value = estadoAtual.email;
-  if (fotoImg && estadoAtual.foto) fotoImg.src = estadoAtual.foto;
-
-  atualizarSidebar(estadoAtual);
-  atualizarPlano(estadoAtual.plano);
-}
-
-// Funcionalidade de fazer um corte na imagem escolhida pelo usuário, centralizando a foto.
+/* ---------- Foto: corta no meio, deixa quadrada e converte para WebP ---------- */
 
 function processarImagemQuadrada(arquivo, tamanho = 512, qualidade = 0.85) {
   return new Promise((resolve, reject) => {
@@ -106,10 +56,12 @@ function processarImagemQuadrada(arquivo, tamanho = 512, qualidade = 0.85) {
       const canvas = document.createElement('canvas');
       canvas.width = tamanho;
       canvas.height = tamanho;
-
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, sx, sy, lado, lado, 0, 0, tamanho, tamanho);
-      resolve(canvas.toDataURL('image/webp', qualidade));
+      canvas.getContext('2d').drawImage(img, sx, sy, lado, lado, 0, 0, tamanho, tamanho);
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error('Falha ao converter a imagem.'))),
+        'image/webp',
+        qualidade,
+      );
     };
 
     img.onerror = () => {
@@ -121,102 +73,107 @@ function processarImagemQuadrada(arquivo, tamanho = 512, qualidade = 0.85) {
   });
 }
 
-//  Valida o upload da imagem e exibe a foto de perfil
-
-arquivoInput?.addEventListener('change', async () => {
+arquivoInput.addEventListener('change', async () => {
   const arquivo = arquivoInput.files?.[0];
   arquivoInput.value = '';
   if (!arquivo) return;
 
   if (!TIPOS_PERMITIDOS.includes(arquivo.type)) {
-    return mostrarAviso('Escolha uma imagem JPG, PNG ou WebP.', 'erro');
+    return mostrarAviso(aviso, 'Escolha uma imagem JPG, PNG ou WebP.', 'erro');
   }
-
   if (arquivo.size > TAMANHO_MAX_MB * 1024 * 1024) {
-    return mostrarAviso(`Máximo de ${TAMANHO_MAX_MB} MB.`, 'erro');
+    return mostrarAviso(aviso, `A imagem pode ter no máximo ${TAMANHO_MAX_MB} MB.`, 'erro');
   }
 
   try {
-    fotoDataUrlPendente = await processarImagemQuadrada(arquivo);
-    if (fotoImg) fotoImg.src = fotoDataUrlPendente;
-    mostrarAviso('Prévia pronta. Clique em "Salvar alterações".', 'info');
+    fotoPendente = await processarImagemQuadrada(arquivo);
+    fotoImg.src = URL.createObjectURL(fotoPendente);
+    mostrarAviso(aviso, 'Prévia pronta. Clique em "Salvar alterações".', 'info');
   } catch {
-    mostrarAviso('Não foi possível ler essa imagem.', 'erro');
+    mostrarAviso(aviso, 'Não foi possível ler essa imagem.', 'erro');
   }
 });
 
-// Adiciona funcionalidade de mostrar senha
+async function enviarFoto(blob) {
+  const caminho = `${usuario.id}/avatar.webp`;
+  const { error } = await supabase.storage
+    .from('avatares')
+    .upload(caminho, blob, { upsert: true, contentType: 'image/webp' });
+  if (error) throw error;
 
-botaoMostrarSenha?.addEventListener('click', () => {
-  if (!senhaInput) return;
-  const mostrar = senhaInput.type === 'password';
-  senhaInput.type = mostrar ? 'text' : 'password';
-  botaoMostrarSenha.setAttribute('aria-pressed', String(mostrar));
-  botaoMostrarSenha.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
-});
+  // ?v= muda a cada envio para o navegador não mostrar a foto antiga guardada em cache
+  const { data } = supabase.storage.from('avatares').getPublicUrl(caminho);
+  return `${data.publicUrl}?v=${Date.now()}`;
+}
 
-//a abertura e o fechamento do modal de termos
+/* ---------- Salvar ---------- */
 
-botaoTermos?.addEventListener('click', () => {
-  janelaTermos?.showModal?.();
-});
+formPerfil.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
 
-janelaTermos?.addEventListener('click', (event) => {
-  if (event.target === janelaTermos) {
-    janelaTermos.close();
-  }
-});
-
-// valida envio do formulario salvando no localstorage
-
-formPerfil?.addEventListener('submit', (event) => {
-  event.preventDefault();
-
-  const nome = nomeInput?.value.trim() || '';
-  const email = emailInput?.value.trim() || '';
-  const novaSenha = senhaInput?.value || '';
+  const nome = nomeInput.value.trim();
+  const email = emailInput.value.trim();
+  const novaSenha = senhaInput.value;
 
   if (!nome) {
-    mostrarAviso('Preencha o seu nome.', 'erro');
-    nomeInput?.focus();
-    return;
+    nomeInput.focus();
+    return mostrarAviso(aviso, 'Preencha o seu nome.', 'erro');
   }
-
-  if (!email || !emailInput?.checkValidity()) {
-    mostrarAviso('Digite um e-mail válido.', 'erro');
-    emailInput?.focus();
-    return;
+  if (!email || !emailInput.checkValidity()) {
+    emailInput.focus();
+    return mostrarAviso(aviso, 'Digite um e-mail válido.', 'erro');
   }
-
   if (novaSenha && novaSenha.length < 8) {
-    mostrarAviso('A nova senha deve ter pelo menos 8 caracteres.', 'erro');
-    senhaInput?.focus();
-    return;
+    senhaInput.focus();
+    return mostrarAviso(aviso, 'A nova senha deve ter pelo menos 8 caracteres.', 'erro');
   }
 
-  const mudouNome = nome !== estadoAtual.nome;
-  const mudouEmail = email !== estadoAtual.email;
-  const mudouFoto = Boolean(fotoDataUrlPendente);
-  const mudouSenha = Boolean(novaSenha);
-
-  if (!mudouNome && !mudouEmail && !mudouFoto && !mudouSenha) {
-    mostrarAviso('Nenhuma alteração foi feita.', 'info');
-    return;
+  const mudouNome = nome !== (perfil?.nome ?? '');
+  const mudouEmail = email !== usuario.email;
+  if (!mudouNome && !mudouEmail && !fotoPendente && !novaSenha) {
+    return mostrarAviso(aviso, 'Nenhuma alteração foi feita.', 'info');
   }
 
-  estadoAtual = {
-    ...estadoAtual,
-    nome,
-    email,
-    foto: fotoDataUrlPendente || estadoAtual.foto,
-  };
+  definirCarregando(botaoSalvar, true, 'Salvando...');
+  const avisos = [];
 
-  localStorage.setItem(CHAVE_STORAGE, JSON.stringify(estadoAtual));
-  fotoDataUrlPendente = null;
-  if (senhaInput) senhaInput.value = '';
+  try {
+    // Nome e foto: tabela perfis
+    const mudancas = {};
+    if (mudouNome) mudancas.nome = nome;
+    if (fotoPendente) mudancas.foto_url = await enviarFoto(fotoPendente);
+    if (Object.keys(mudancas).length) {
+      const { error } = await supabase.from('perfis').update(mudancas).eq('id', usuario.id);
+      if (error) throw error;
+      Object.assign(perfil, mudancas);
+      fotoPendente = null;
+    }
 
-  atualizarSidebar(estadoAtual);
-  mostrarAviso('Alterações salvas localmente no navegador!', 'sucesso');
+    // E-mail e senha: Auth do Supabase
+    if (mudouEmail || novaSenha) {
+      const dados = {};
+      if (mudouEmail) dados.email = email;
+      if (novaSenha) dados.password = novaSenha;
+      const { error } = await supabase.auth.updateUser(dados);
+      if (error) throw error;
+      if (mudouEmail)
+        avisos.push('Enviamos um link para o novo e-mail. A troca vale depois que você confirmar.');
+      senhaInput.value = '';
+    }
+
+    mostrarAviso(aviso, ['Alterações salvas!', ...avisos].join(' '), 'sucesso');
+
+    // Atualiza o rodapé do menu na hora
+    document.querySelectorAll('.usuario__nome').forEach((el) => (el.textContent = perfil.nome));
+    if (perfil.foto_url) {
+      document.querySelectorAll('.usuario__foto').forEach((el) => {
+        el.style.backgroundImage = `url("${encodeURI(perfil.foto_url)}")`;
+        el.textContent = '';
+      });
+    }
+  } catch (erro) {
+    mostrarAviso(aviso, traduzirErro(erro), 'erro');
+  } finally {
+    definirCarregando(botaoSalvar, false);
+  }
 });
-
-document.addEventListener('DOMContentLoaded', carregarEstadoLocal);
