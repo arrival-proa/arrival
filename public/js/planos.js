@@ -1,7 +1,3 @@
-// js/planos.js · tela de planos.
-// - Marca o plano atual de quem está logado (selo + botão desativado).
-// - "Assinar" ainda não cobra nada: mostra o aviso "Em breve".
-
 import { usuarioAtual, buscarPerfil } from './auth.js';
 
 const aviso = document.getElementById('aviso-em-breve');
@@ -23,7 +19,6 @@ function marcarPlanoAtual(plano) {
       card.querySelector('.plano__nome').after(selo);
     }
 
-    // O plano grátis não se "assina": fica desativado mesmo para quem já é Pro ou Crew
     const podeAssinar = !ehAtual && botao.dataset.plano !== 'gratuito';
     botao.disabled = !podeAssinar;
     botao.textContent = ehAtual ? 'Seu plano atual' : TEXTO_DO_BOTAO[botao.dataset.plano];

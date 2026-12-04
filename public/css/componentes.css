@@ -1,24 +1,3 @@
-/* ==========================================================
-   ARRIVAL · componentes.css
-   Peças usadas em mais de uma tela. O que só existe numa tela
-   fica em css/telas/<tela>.css.
-
-   Índice
-   1. Ícones
-   2. Botões
-   3. Formulários (campo, senha, aceite, dica, erro)
-   4. Avisos e selo
-   5. Separador "Ou"
-   6. Janela (dialog dos termos)
-   7. Layout das telas internas (.pagina, .voltar, .cartao, estado vazio)
-   8. Menu lateral
-   ========================================================== */
-
-/* ---------- 1. Ícones ----------
-   <span class="icone icone--enviar" aria-hidden="true"></span>
-   O desenho vem do SVG em assets/icones e a cor vem de "color",
-   então o ícone acompanha o tema sozinho. */
-
 .icone {
   display: inline-block;
   flex-shrink: 0;
@@ -84,6 +63,15 @@
 .icone--experiencia {
   mask-image: url('../assets/icones/experiencia.svg');
 }
+.icone--local {
+  mask-image: url('../assets/icones/local.svg');
+}
+.icone--folha {
+  mask-image: url('../assets/icones/folha.svg');
+}
+.icone--painel {
+  mask-image: url('../assets/icones/painel.svg');
+}
 .icone--historico {
   mask-image: url('../assets/icones/historico.svg');
 }
@@ -129,13 +117,6 @@
 .icone--voltar {
   mask-image: url('../assets/icones/voltar.svg');
 }
-
-/* ---------- 2. Botões ----------
-   .botao                 base (pílula, centralizado)
-   .botao--principal      degradê lilás (Continuar, Criar conta, Assinar)
-   .botao--secundario     superfície com sombra (Salvar, Ver planos)
-   .botao--contorno       só a borda (Entrar com Google)
-   .botao--icone          redondo, só ícone (precisa de aria-label) */
 
 .botao {
   display: inline-flex;
@@ -218,7 +199,6 @@
   background-color: var(--cor-hover);
 }
 
-/* Link com cara de link (sublinhado lilás) */
 .link {
   color: var(--cor-destaque);
   text-decoration: underline;
@@ -231,8 +211,6 @@
 .link:hover {
   filter: brightness(1.15);
 }
-
-/* ---------- 3. Formulários ---------- */
 
 .formulario {
   display: flex;
@@ -278,13 +256,11 @@
   border-color: var(--cor-erro);
 }
 
-/* Tira o fundo azul do preenchimento automático do navegador */
 .formulario__campo input:-webkit-autofill {
   -webkit-text-fill-color: var(--cor-texto);
   transition: background-color 9999s ease-in-out 0s;
 }
 
-/* Variante "flutuante" (perfil): sem borda, com sombra e ícone à esquerda */
 .formulario__campo--flutuante input {
   border-color: transparent;
   background-color: var(--cor-superficie);
@@ -302,7 +278,6 @@
   pointer-events: none;
 }
 
-/* Senha: o botão do olho fica dentro do campo, à direita */
 .formulario__campo--senha input {
   padding-right: 3.5rem;
 }
@@ -310,7 +285,7 @@
 .mostrar-senha {
   position: absolute;
   right: 1.25rem;
-  /* o campo é a 2ª linha do grid: centraliza o olho nela */
+
   top: calc(1.5rem + var(--espaco-2) + var(--altura-campo) / 2);
   transform: translateY(-50%);
   display: grid;
@@ -338,12 +313,10 @@
   font-weight: 500;
 }
 
-/* Com erro no campo, a dica sai e o erro fica no lugar */
 .formulario__campo:has([aria-invalid='true']) .formulario__dica {
   display: none;
 }
 
-/* Caixa de aceitar os termos */
 .formulario__aceite {
   display: flex;
   align-items: center;
@@ -396,10 +369,6 @@
   flex-basis: 100%;
 }
 
-/* ---------- 4. Avisos e selo ----------
-   .aviso                 caixa de recado (role="status")
-   .aviso--sucesso / --erro */
-
 .aviso {
   padding: var(--espaco-4) var(--espaco-5);
   border: 0.0625rem solid var(--cor-destaque);
@@ -438,7 +407,10 @@
   white-space: nowrap;
 }
 
-/* ---------- 5. Separador "Ou" ---------- */
+.selo--pro {
+  background: var(--gradiente-principal);
+  color: var(--cor-sobre-destaque);
+}
 
 .separador {
   display: flex;
@@ -455,8 +427,6 @@
   height: 0.0625rem;
   background-color: var(--cor-borda);
 }
-
-/* ---------- 6. Janela (dialog dos termos) ---------- */
 
 .janela {
   width: min(33.75rem, 100% - 2rem);
@@ -495,9 +465,6 @@
   text-align: right;
 }
 
-/* ---------- 7. Layout das telas internas ---------- */
-
-/* <main class="pagina ..."> ocupa o espaço ao lado do menu */
 .pagina {
   flex: 1;
   min-width: 0;
@@ -508,7 +475,6 @@
   align-items: center;
 }
 
-/* Título centralizado com subtítulo (histórico, planos, admin) */
 .pagina__topo {
   text-align: center;
   margin: var(--espaco-6) 0 var(--espaco-7);
@@ -523,7 +489,6 @@
   font-size: var(--texto-pequeno);
 }
 
-/* Botão "Voltar" no canto de cima */
 .voltar {
   align-self: flex-start;
   display: inline-flex;
@@ -545,7 +510,6 @@
   transform: translateX(-0.125rem);
 }
 
-/* Cartão: superfície arredondada com sombra (perfil, histórico, admin) */
 .cartao {
   width: 100%;
   padding: var(--espaco-6);
@@ -554,7 +518,6 @@
   box-shadow: var(--sombra-card);
 }
 
-/* Estado vazio (histórico sem roteiros, conversa sem mensagens) */
 .estado-vazio {
   display: grid;
   justify-items: center;
@@ -566,11 +529,6 @@
 .estado-vazio h2 {
   font-size: var(--texto-grande);
 }
-
-/* ---------- 8. Menu lateral ----------
-   Fechado: só ícones (--largura-menu). Aberto (.aberto): logo, textos
-   e conversas. No desktop ele empurra o conteúdo; em telas menores
-   abre por cima. O menu.js troca a classe .aberto e o aria-expanded. */
 
 .menu-lateral {
   position: sticky;
@@ -594,13 +552,11 @@
   width: var(--largura-menu-aberto);
 }
 
-/* Desliga a animação ao restaurar o estado salvo (menu.js) */
 .menu-lateral.sem-transicao,
 .menu-lateral.sem-transicao * {
   transition: none !important;
 }
 
-/* Tudo que tem texto some com fade quando o menu fecha */
 .menu-lateral__texto,
 .menu-lateral__conversas,
 .menu-lateral .logo-completa,
@@ -610,7 +566,7 @@
 }
 
 .menu-lateral:not(.aberto) .menu-lateral__texto {
-  opacity: 0; /* só opacidade: o leitor de tela continua lendo o nome do botão */
+  opacity: 0;
   transition: opacity 0.12s ease;
 }
 
@@ -623,7 +579,6 @@
   transition: opacity 0.12s ease;
 }
 
-/* Topo: logo + botão de abrir/fechar */
 .menu-lateral__topo {
   display: flex;
   flex-direction: column;
@@ -655,7 +610,6 @@
   color: var(--cor-icones);
 }
 
-/* Ações: Novo chat, Aparência, Histórico */
 .menu-lateral__acoes ul {
   display: grid;
   gap: var(--espaco-4);
@@ -693,7 +647,6 @@
   color: var(--cor-texto);
 }
 
-/* Conversas recentes */
 .menu-lateral__conversas {
   flex: 1;
   min-height: 0;
@@ -734,6 +687,14 @@
   transition: background-color var(--transicao);
 }
 
+.conversa--vazia {
+  box-shadow: none;
+  height: auto;
+  padding: var(--espaco-2) var(--espaco-3);
+  font-size: var(--texto-mini);
+  color: var(--cor-texto-suave);
+}
+
 .conversa:hover {
   background-color: var(--cor-hover);
 }
@@ -766,7 +727,6 @@
   font-weight: 600;
 }
 
-/* "..." só aparece com o mouse em cima, com foco ou com o menu aberto */
 .conversa__mais {
   display: grid;
   place-items: center;
@@ -790,7 +750,6 @@
   background-color: var(--cor-hover);
 }
 
-/* Menu Renomear / Compartilhar / Excluir (position: fixed, o menu.js posiciona) */
 .conversa__opcoes {
   position: fixed;
   z-index: 100;
@@ -826,7 +785,6 @@
   color: var(--cor-erro);
 }
 
-/* Rodapé: usuário logado ou botão "Fazer login" */
 .menu-lateral__usuario {
   display: flex;
   align-items: center;
@@ -906,7 +864,6 @@
   color: var(--cor-erro);
 }
 
-/* "Fazer login": com o menu fechado sobra só o ícone */
 .botao-login {
   width: 100%;
   min-height: 2.375rem;
@@ -944,7 +901,6 @@
   }
 }
 
-/* Telas menores: o menu fica por cima do conteúdo em vez de empurrar */
 @media (max-width: 64rem) {
   .menu-lateral {
     position: fixed;

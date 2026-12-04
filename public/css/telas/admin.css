@@ -1,8 +1,3 @@
-/* ==========================================================
-   ARRIVAL · telas/admin.css
-   Painel do admin: só números gerais (LGPD).
-   ========================================================== */
-
 .admin__secoes {
   width: 100%;
   max-width: var(--largura-conteudo);
@@ -20,8 +15,6 @@
   color: var(--cor-texto-suave);
   margin: calc(-1 * var(--espaco-3)) 0 var(--espaco-4);
 }
-
-/* ---------- Cards de número ---------- */
 
 .metricas {
   display: grid;
@@ -59,8 +52,6 @@
   height: 0.5rem;
 }
 
-/* ---------- Funil ---------- */
-
 .funil {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -83,8 +74,6 @@
   font-size: var(--texto-grande);
   color: var(--cor-destaque);
 }
-
-/* ---------- Tabela de erros ---------- */
 
 .tabela-erros {
   width: 100%;

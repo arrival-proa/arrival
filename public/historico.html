@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Histórico de roteiros · Arrival</title>
     <meta name="description" content="Seus roteiros salvos no Arrival." />
-    <!-- Aplica o tema salvo antes do CSS carregar, para a tela não piscar (o botão fica no tema.js) -->
+
     <script>
       try {
         if (localStorage.getItem('arrival_tema') === 'claro') document.documentElement.dataset.tema = 'claro';
@@ -23,9 +23,6 @@
     <link rel="stylesheet" href="css/telas/historico.css" />
   </head>
   <body>
-    <!-- MENU LATERAL (igual em todas as telas internas)
-       Fechado: só os ícones. Aberto: logo, textos e conversas recentes.
-       O menu.js abre/fecha e lembra o estado. -->
     <aside id="menu-lateral" class="menu-lateral" aria-label="Menu principal">
       <div class="menu-lateral__topo">
         <a href="index.html" class="menu-lateral__logo">
@@ -75,114 +72,20 @@
               ><span class="menu-lateral__texto">Histórico</span></a
             >
           </li>
+          <li id="item-admin" hidden>
+            <a href="admin.html" class="menu-lateral__item"
+              ><span class="icone icone--painel" aria-hidden="true"></span
+              ><span class="menu-lateral__texto">Painel admin</span></a
+            >
+          </li>
         </ul>
       </nav>
 
-      <!-- Últimas 10 conversas. O conversas.js vai preencher a partir do banco;
-         os itens abaixo são exemplos do wireframe. -->
       <section class="menu-lateral__conversas" aria-labelledby="titulo-conversas">
         <h2 id="titulo-conversas">Conversas recentes</h2>
-        <ul id="lista-conversas">
-          <li class="conversa">
-            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
-            <a href="index.html?conversa=1" class="conversa__link">Roteiro de viagem Paris</a>
-            <button
-              type="button"
-              class="conversa__mais"
-              aria-label="Mais opções: Roteiro de viagem Paris"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="opcoes-conversa-1"
-            >
-              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
-            </button>
-            <ul id="opcoes-conversa-1" class="conversa__opcoes" role="menu" hidden>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="renomear">
-                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="compartilhar">
-                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
-                  Compartilhar
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="excluir">
-                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
-                </button>
-              </li>
-            </ul>
-          </li>
-          <li class="conversa">
-            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
-            <a href="index.html?conversa=2" class="conversa__link">Indicação de restaurante</a>
-            <button
-              type="button"
-              class="conversa__mais"
-              aria-label="Mais opções: Indicação de restaurante"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="opcoes-conversa-2"
-            >
-              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
-            </button>
-            <ul id="opcoes-conversa-2" class="conversa__opcoes" role="menu" hidden>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="renomear">
-                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="compartilhar">
-                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
-                  Compartilhar
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="excluir">
-                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
-                </button>
-              </li>
-            </ul>
-          </li>
-          <li class="conversa">
-            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
-            <a href="index.html?conversa=3" class="conversa__link">Plano de fuga Flórida</a>
-            <button
-              type="button"
-              class="conversa__mais"
-              aria-label="Mais opções: Plano de fuga Flórida"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="opcoes-conversa-3"
-            >
-              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
-            </button>
-            <ul id="opcoes-conversa-3" class="conversa__opcoes" role="menu" hidden>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="renomear">
-                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="compartilhar">
-                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
-                  Compartilhar
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="excluir">
-                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
-                </button>
-              </li>
-            </ul>
-          </li>
-        </ul>
+        <ul id="lista-conversas"></ul>
       </section>
 
-      <!-- Logado: foto, nome e plano. Deslogado: botão "Fazer login". -->
       <footer class="menu-lateral__usuario" data-logado="false">
         <a href="perfil.html" class="usuario">
           <span class="usuario__foto" aria-hidden="true"></span>
@@ -209,142 +112,68 @@
         <p>Seus roteiros, do mais recente ao mais antigo.</p>
       </header>
 
-      <!-- Estado vazio: o historico.js mostra quando não há roteiros -->
       <section id="historico-vazio" class="cartao estado-vazio" aria-labelledby="titulo-vazio" hidden>
         <h2 id="titulo-vazio">Você ainda não salvou roteiros</h2>
         <p>Comece uma conversa com a Ari e monte seu primeiro roteiro.</p>
         <a href="index.html" class="botao botao--principal">Planejar uma viagem</a>
       </section>
 
-      <!-- O historico.js monta um item destes para cada roteiro (este é exemplo do wireframe) -->
-      <ul id="lista-roteiros" class="lista-roteiros">
-        <li>
-          <article class="cartao roteiro" aria-labelledby="roteiro-1-titulo">
-            <details class="roteiro__detalhes">
-              <summary class="roteiro__resumo">
-                <img class="roteiro__capa" src="assets/img/ai-gradient.svg" alt="" width="40" height="40" />
-                <span id="roteiro-1-titulo" class="roteiro__titulo">Roteiro de viagem Paris</span>
-                <span class="roteiro__info">
-                  <time datetime="2027-03-13">13 mar 2027</time> a
-                  <time datetime="2027-03-15">15 mar 2027</time> · 3 dias · criado em
-                  <time datetime="2026-11-05">05 nov 2026</time>
-                </span>
-              </summary>
-
-              <ol class="roteiro__dias">
-                <li class="dia">
-                  <h2 class="dia__titulo">
-                    <span class="dia__numero">Dia 1</span> <time datetime="2027-03-13">Sáb, 13 mar</time>
-                  </h2>
-                  <ol class="dia__itens">
-                    <li class="atividade">
-                      <time class="atividade__hora" datetime="14:00">14:00</time>
-                      <h3 class="atividade__nome">Check-in no hotel</h3>
-                      <p class="atividade__descricao">Região do Marais</p>
-                      <a href="#" class="atividade__acao" target="_blank" rel="noopener"
-                        >Reservar hotel
-                        <span class="icone icone--link-externo icone--mini" aria-hidden="true"></span
-                      ></a>
-                    </li>
-                    <li class="atividade">
-                      <time class="atividade__hora" datetime="16:30">16:30</time>
-                      <h3 class="atividade__nome">Torre Eiffel</h3>
-                      <p class="atividade__descricao">Subida ao segundo andar</p>
-                      <a href="#" class="atividade__acao" target="_blank" rel="noopener"
-                        >Comprar ingresso
-                        <span class="icone icone--link-externo icone--mini" aria-hidden="true"></span
-                      ></a>
-                    </li>
-                    <li class="atividade">
-                      <time class="atividade__hora" datetime="20:00">20:00</time>
-                      <h3 class="atividade__nome">Cruzeiro do Sena</h3>
-                      <p class="atividade__descricao">Saída ao lado da Torre Eiffel</p>
-                      <a href="#" class="atividade__acao" target="_blank" rel="noopener"
-                        >Reservar passeio
-                        <span class="icone icone--link-externo icone--mini" aria-hidden="true"></span
-                      ></a>
-                    </li>
-                  </ol>
-                </li>
-                <li class="dia">
-                  <h2 class="dia__titulo">
-                    <span class="dia__numero">Dia 2</span> <time datetime="2027-03-14">Dom, 14 mar</time>
-                  </h2>
-                  <ol class="dia__itens">
-                    <li class="atividade">
-                      <time class="atividade__hora" datetime="09:00">09:00</time>
-                      <h3 class="atividade__nome">Museu do Louvre</h3>
-                      <p class="atividade__descricao">Chegue cedo para evitar filas</p>
-                      <a href="#" class="atividade__acao" target="_blank" rel="noopener"
-                        >Comprar ingresso
-                        <span class="icone icone--link-externo icone--mini" aria-hidden="true"></span
-                      ></a>
-                    </li>
-                    <li class="atividade">
-                      <time class="atividade__hora" datetime="14:00">14:00</time>
-                      <h3 class="atividade__nome">Jardim das Tulherias</h3>
-                      <p class="atividade__descricao">Caminhada e pausa para o café</p>
-                    </li>
-                    <li class="atividade">
-                      <time class="atividade__hora" datetime="20:00">20:00</time>
-                      <h3 class="atividade__nome">Jantar em Montmartre</h3>
-                      <p class="atividade__descricao">Mesa para duas pessoas</p>
-                      <a href="#" class="atividade__acao" target="_blank" rel="noopener"
-                        >Reservar mesa
-                        <span class="icone icone--link-externo icone--mini" aria-hidden="true"></span
-                      ></a>
-                    </li>
-                  </ol>
-                </li>
-                <li class="dia">
-                  <h2 class="dia__titulo">
-                    <span class="dia__numero">Dia 3</span> <time datetime="2027-03-15">Seg, 15 mar</time>
-                  </h2>
-                  <ol class="dia__itens">
-                    <li class="atividade">
-                      <time class="atividade__hora" datetime="10:00">10:00</time>
-                      <h3 class="atividade__nome">Palácio de Versalhes</h3>
-                      <p class="atividade__descricao">Bate-volta de trem (cerca de 1h)</p>
-                      <a href="#" class="atividade__acao" target="_blank" rel="noopener"
-                        >Comprar ingresso
-                        <span class="icone icone--link-externo icone--mini" aria-hidden="true"></span
-                      ></a>
-                    </li>
-                    <li class="atividade">
-                      <time class="atividade__hora" datetime="16:30">16:30</time>
-                      <h3 class="atividade__nome">Compras no Marais</h3>
-                      <p class="atividade__descricao">Lojas e ateliês de rua</p>
-                    </li>
-                  </ol>
-                </li>
-              </ol>
-
-              <!-- Só no plano Crew: quem vai nesta viagem (participantes.js) -->
-              <section class="roteiro__participantes" aria-label="Quem vai nesta viagem" hidden>
-                <ul class="participantes"></ul>
-                <button type="button" class="botao botao--secundario participantes__adicionar">
-                  Adicionar participante
-                </button>
-              </section>
-
-              <footer class="roteiro__acoes">
-                <button type="button" class="botao botao--secundario roteiro__pdf">
-                  <span class="icone icone--baixar icone--pequeno" aria-hidden="true"></span> Baixar PDF
-                </button>
-                <button type="button" class="botao botao--secundario roteiro__agenda">
-                  <span class="icone icone--agenda icone--pequeno" aria-hidden="true"></span> Adicionar à
-                  agenda
-                </button>
-                <a href="index.html?conversa=1" class="botao botao--principal roteiro__continuar"
-                  ><span class="icone icone--continuar-conversa icone--pequeno" aria-hidden="true"></span>
-                  Continuar conversa com Ari</a
-                >
-              </footer>
-            </details>
-          </article>
-        </li>
-      </ul>
+      <p id="historico-carregando" class="historico__carregando" role="status">Carregando seus roteiros...</p>
+      <ul id="lista-roteiros" class="lista-roteiros"></ul>
     </main>
+
+    <template id="modelo-roteiro">
+      <li>
+        <article class="cartao roteiro">
+          <details class="roteiro__detalhes">
+            <summary class="roteiro__resumo">
+              <img class="roteiro__capa" src="assets/img/ai-gradient.svg" alt="" width="40" height="40" />
+              <span class="roteiro__titulo">Roteiro</span>
+              <span class="roteiro__info"></span>
+            </summary>
+            <ol class="roteiro__dias"></ol>
+            <p class="roteiro__custo"></p>
+            <footer class="roteiro__acoes">
+              <button type="button" class="botao botao--secundario roteiro__pago">
+                <span class="icone icone--baixar icone--pequeno" aria-hidden="true"></span> Baixar PDF
+                <span class="selo selo--pro">Pro</span>
+              </button>
+              <button type="button" class="botao botao--secundario roteiro__pago">
+                <span class="icone icone--agenda icone--pequeno" aria-hidden="true"></span> Adicionar à agenda
+                <span class="selo selo--pro">Pro</span>
+              </button>
+              <button type="button" class="botao botao--secundario roteiro__pago">
+                <span class="icone icone--continuar-conversa icone--pequeno" aria-hidden="true"></span>
+                Continuar conversa com a Ari
+                <span class="selo selo--pro">Pro</span>
+              </button>
+              <p class="aviso roteiro__aviso" role="status" hidden>
+                Este é um recurso dos planos pagos, e a nossa equipe já está trabalhando nele.
+                <a href="planos.html">Conheça os planos</a>
+              </p>
+            </footer>
+          </details>
+        </article>
+      </li>
+    </template>
+
+    <template id="modelo-dia">
+      <li class="dia">
+        <h2 class="dia__titulo"><span class="dia__numero">Dia 1</span> <time></time></h2>
+        <ol class="dia__itens"></ol>
+      </li>
+    </template>
+
+    <template id="modelo-atividade">
+      <li class="atividade">
+        <time class="atividade__hora"></time>
+        <h3 class="atividade__nome">Atividade</h3>
+        <p class="atividade__descricao"></p>
+        <a href="#" class="atividade__acao" target="_blank" rel="noopener" hidden
+          >Ver opção <span class="icone icone--link-externo icone--mini" aria-hidden="true"></span
+        ></a>
+      </li>
+    </template>
 
     <script type="module" src="js/historico.js"></script>
     <script type="module" src="js/menu.js"></script>

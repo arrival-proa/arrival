@@ -84,7 +84,6 @@
   margin: var(--espaco-2) var(--espaco-7);
 }
 
-/* Botão do Google com o "G" colorido depois do texto */
 .botao-google::after {
   content: '';
   width: 1.5rem;
@@ -95,8 +94,6 @@
 .botao-termos {
   font-size: var(--texto-mini);
 }
-
-/* ---------- Painel ilustrado ---------- */
 
 .acesso__ilustracao {
   flex: 1;
@@ -119,8 +116,6 @@
 .acesso__ilustracao img {
   width: min(65%, 28rem);
 }
-
-/* ---------- Celular ---------- */
 
 @media (max-width: 48rem) {
   .acesso__ilustracao {

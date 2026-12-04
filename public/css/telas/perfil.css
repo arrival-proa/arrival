@@ -1,16 +1,9 @@
-/* ==========================================================
-   ARRIVAL · telas/perfil.css
-   Foto, dados da conta, plano atual e seção do Crew.
-   ========================================================== */
-
 .perfil__conteudo {
   width: 100%;
   max-width: 41.5rem;
   display: grid;
   gap: var(--espaco-4);
 }
-
-/* ---------- Foto com o lápis ---------- */
 
 .perfil__foto {
   position: relative;
@@ -40,8 +33,6 @@
   box-shadow: var(--sombra-elemento);
 }
 
-/* ---------- Rodapé do formulário ---------- */
-
 .perfil__rodape {
   display: flex;
   flex-wrap: wrap;
@@ -65,8 +56,6 @@
   min-width: 14rem;
 }
 
-/* ---------- Plano atual ---------- */
-
 .perfil__plano {
   display: flex;
   align-items: center;
@@ -87,8 +76,6 @@
   min-height: 4rem;
   font-size: var(--texto-grande);
 }
-
-/* ---------- Crew ---------- */
 
 .perfil__crew {
   display: grid;

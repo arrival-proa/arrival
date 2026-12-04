@@ -1,13 +1,9 @@
-// js/perfil.js · tela de perfil: foto, nome, e-mail, senha e plano atual.
-// Salva no Supabase: nome e foto na tabela perfis; e-mail e senha no Auth;
-// a foto vai para o bucket "avatares", na pasta com o id do usuário.
-
 import { supabase } from './supabase.js';
 import { exigirLogin } from './auth.js';
 import { mostrarAviso, ligarMostrarSenha, ligarJanelaTermos, definirCarregando, traduzirErro } from './ui.js';
 
 const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
-const TAMANHO_MAX_MB = 8; // a foto é reduzida para 512x512 antes de enviar (fica bem abaixo dos 2 MB do bucket)
+const TAMANHO_MAX_MB = 8;
 const NOMES_DOS_PLANOS = {
   gratuito: 'Plano Essencial',
   pro: 'Plano Arrival Pro',
@@ -25,11 +21,9 @@ const planoTitulo = document.getElementById('plano-atual');
 const secaoCrew = document.getElementById('secao-crew');
 const botaoSalvar = formPerfil.querySelector('button[type="submit"]');
 
-let fotoPendente = null; // Blob da foto nova, enviada só ao clicar em "Salvar alterações"
+let fotoPendente = null;
 
 const { usuario, perfil } = await exigirLogin();
-
-/* ---------- Preencher a tela ---------- */
 
 nomeInput.value = perfil?.nome ?? '';
 emailInput.value = usuario.email ?? '';
@@ -39,8 +33,6 @@ secaoCrew.hidden = perfil?.plano !== 'crew';
 
 ligarMostrarSenha();
 ligarJanelaTermos();
-
-/* ---------- Foto: corta no meio, deixa quadrada e converte para WebP ---------- */
 
 function processarImagemQuadrada(arquivo, tamanho = 512, qualidade = 0.85) {
   return new Promise((resolve, reject) => {
@@ -101,12 +93,9 @@ async function enviarFoto(blob) {
     .upload(caminho, blob, { upsert: true, contentType: 'image/webp' });
   if (error) throw error;
 
-  // ?v= muda a cada envio para o navegador não mostrar a foto antiga guardada em cache
   const { data } = supabase.storage.from('avatares').getPublicUrl(caminho);
   return `${data.publicUrl}?v=${Date.now()}`;
 }
-
-/* ---------- Salvar ---------- */
 
 formPerfil.addEventListener('submit', async (evento) => {
   evento.preventDefault();
@@ -138,7 +127,6 @@ formPerfil.addEventListener('submit', async (evento) => {
   const avisos = [];
 
   try {
-    // Nome e foto: tabela perfis
     const mudancas = {};
     if (mudouNome) mudancas.nome = nome;
     if (fotoPendente) mudancas.foto_url = await enviarFoto(fotoPendente);
@@ -149,7 +137,6 @@ formPerfil.addEventListener('submit', async (evento) => {
       fotoPendente = null;
     }
 
-    // E-mail e senha: Auth do Supabase
     if (mudouEmail || novaSenha) {
       const dados = {};
       if (mudouEmail) dados.email = email;
@@ -163,7 +150,6 @@ formPerfil.addEventListener('submit', async (evento) => {
 
     mostrarAviso(aviso, ['Alterações salvas!', ...avisos].join(' '), 'sucesso');
 
-    // Atualiza o rodapé do menu na hora
     document.querySelectorAll('.usuario__nome').forEach((el) => (el.textContent = perfil.nome));
     if (perfil.foto_url) {
       document.querySelectorAll('.usuario__foto').forEach((el) => {

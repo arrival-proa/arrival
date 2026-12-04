@@ -8,7 +8,7 @@
       name="description"
       content="Entre na sua conta do Arrival para conversar com a Ari e ver seus roteiros."
     />
-    <!-- Aplica o tema salvo antes do CSS carregar, para a tela não piscar (o botão fica no tema.js) -->
+
     <script>
       try {
         if (localStorage.getItem('arrival_tema') === 'claro') document.documentElement.dataset.tema = 'claro';
@@ -32,7 +32,6 @@
           <img src="assets/img/ai-gradient.svg" alt="Arrival, página inicial" width="72" height="54" />
         </a>
 
-        <!-- 1. Entrar -->
         <section id="bloco-entrar" class="acesso__bloco" aria-labelledby="titulo-entrar">
           <h1 id="titulo-entrar">Boas-vindas ao Arrival!</h1>
           <p class="acesso__subtitulo">Realize seu login abaixo</p>
@@ -83,7 +82,6 @@
           </button>
         </section>
 
-        <!-- 2. Recuperar senha (login.html?modo=recuperar) -->
         <section id="bloco-recuperar" class="acesso__bloco" aria-labelledby="titulo-recuperar" hidden>
           <h1 id="titulo-recuperar">Recuperar senha</h1>
           <p class="acesso__subtitulo">Informe seu email para receber um link de redefinição de senha.</p>
@@ -115,7 +113,6 @@
           <p><a href="login.html" class="link">Retornar ao login</a></p>
         </section>
 
-        <!-- 3. Nova senha (o link do e-mail abre login.html?modo=nova-senha) -->
         <section id="bloco-nova-senha" class="acesso__bloco" aria-labelledby="titulo-nova-senha" hidden>
           <h1 id="titulo-nova-senha">Criar nova senha</h1>
 
@@ -148,7 +145,6 @@
         </section>
       </div>
 
-      <!-- Painel com a logo: decorativo -->
       <div class="acesso__ilustracao" aria-hidden="true">
         <img src="assets/img/arrival-gradient.svg" alt="" width="450" height="120" />
       </div>
