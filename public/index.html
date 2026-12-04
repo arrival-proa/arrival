@@ -8,7 +8,7 @@
       name="description"
       content="Converse com a Ari e monte sua viagem com voos, hospedagem, restaurantes e passeios dentro do seu orçamento."
     />
-    <!-- Aplica o tema salvo antes do CSS carregar, para a tela não piscar (o botão fica no tema.js) -->
+
     <script>
       try {
         if (localStorage.getItem('arrival_tema') === 'claro') document.documentElement.dataset.tema = 'claro';
@@ -26,9 +26,6 @@
     <link rel="stylesheet" href="css/telas/inicio.css" />
   </head>
   <body>
-    <!-- MENU LATERAL (igual em todas as telas internas)
-       Fechado: só os ícones. Aberto: logo, textos e conversas recentes.
-       O menu.js abre/fecha e lembra o estado. -->
     <aside id="menu-lateral" class="menu-lateral" aria-label="Menu principal">
       <div class="menu-lateral__topo">
         <a href="index.html" class="menu-lateral__logo">
@@ -78,114 +75,20 @@
               ><span class="menu-lateral__texto">Histórico</span></a
             >
           </li>
+          <li id="item-admin" hidden>
+            <a href="admin.html" class="menu-lateral__item"
+              ><span class="icone icone--painel" aria-hidden="true"></span
+              ><span class="menu-lateral__texto">Painel admin</span></a
+            >
+          </li>
         </ul>
       </nav>
 
-      <!-- Últimas 10 conversas. O conversas.js vai preencher a partir do banco;
-         os itens abaixo são exemplos do wireframe. -->
       <section class="menu-lateral__conversas" aria-labelledby="titulo-conversas">
         <h2 id="titulo-conversas">Conversas recentes</h2>
-        <ul id="lista-conversas">
-          <li class="conversa">
-            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
-            <a href="index.html?conversa=1" class="conversa__link">Roteiro de viagem Paris</a>
-            <button
-              type="button"
-              class="conversa__mais"
-              aria-label="Mais opções: Roteiro de viagem Paris"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="opcoes-conversa-1"
-            >
-              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
-            </button>
-            <ul id="opcoes-conversa-1" class="conversa__opcoes" role="menu" hidden>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="renomear">
-                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="compartilhar">
-                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
-                  Compartilhar
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="excluir">
-                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
-                </button>
-              </li>
-            </ul>
-          </li>
-          <li class="conversa">
-            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
-            <a href="index.html?conversa=2" class="conversa__link">Indicação de restaurante</a>
-            <button
-              type="button"
-              class="conversa__mais"
-              aria-label="Mais opções: Indicação de restaurante"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="opcoes-conversa-2"
-            >
-              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
-            </button>
-            <ul id="opcoes-conversa-2" class="conversa__opcoes" role="menu" hidden>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="renomear">
-                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="compartilhar">
-                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
-                  Compartilhar
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="excluir">
-                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
-                </button>
-              </li>
-            </ul>
-          </li>
-          <li class="conversa">
-            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
-            <a href="index.html?conversa=3" class="conversa__link">Plano de fuga Flórida</a>
-            <button
-              type="button"
-              class="conversa__mais"
-              aria-label="Mais opções: Plano de fuga Flórida"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="opcoes-conversa-3"
-            >
-              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
-            </button>
-            <ul id="opcoes-conversa-3" class="conversa__opcoes" role="menu" hidden>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="renomear">
-                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="compartilhar">
-                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
-                  Compartilhar
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="excluir">
-                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
-                </button>
-              </li>
-            </ul>
-          </li>
-        </ul>
+        <ul id="lista-conversas"></ul>
       </section>
 
-      <!-- Logado: foto, nome e plano. Deslogado: botão "Fazer login". -->
       <footer class="menu-lateral__usuario" data-logado="false">
         <a href="perfil.html" class="usuario">
           <span class="usuario__foto" aria-hidden="true"></span>
@@ -203,34 +106,33 @@
     </aside>
 
     <main id="conteudo" class="inicio">
-      <!-- Barra de etapas: aparece quando a conversa começa (chat.js / progresso.js) -->
       <nav id="progresso" class="progresso" aria-label="Etapas da viagem" hidden>
         <ol>
-          <li class="progresso__etapa" aria-current="step">
+          <li class="progresso__etapa" data-etapa="voos" aria-current="step">
             <span class="progresso__marcador"
               ><span class="icone icone--aviao icone--pequeno" aria-hidden="true"></span
             ></span>
             <span>Voos</span>
           </li>
-          <li class="progresso__etapa">
+          <li class="progresso__etapa" data-etapa="hospedagem">
             <span class="progresso__marcador"
               ><span class="icone icone--hotel icone--pequeno" aria-hidden="true"></span
             ></span>
             <span>Hotéis</span>
           </li>
-          <li class="progresso__etapa">
+          <li class="progresso__etapa" data-etapa="restaurantes">
             <span class="progresso__marcador"
               ><span class="icone icone--restaurante icone--pequeno" aria-hidden="true"></span
             ></span>
             <span>Restaurantes</span>
           </li>
-          <li class="progresso__etapa">
+          <li class="progresso__etapa" data-etapa="experiencias">
             <span class="progresso__marcador"
               ><span class="icone icone--experiencia icone--pequeno" aria-hidden="true"></span
             ></span>
             <span>Experiências</span>
           </li>
-          <li class="progresso__etapa">
+          <li class="progresso__etapa" data-etapa="fim">
             <span class="progresso__marcador"
               ><span class="icone icone--revisao icone--pequeno" aria-hidden="true"></span
             ></span>
@@ -244,8 +146,8 @@
         <p>Sou Ari, sua assistente de viagens com IA.<br />Pronto para planejar sua próxima aventura?</p>
       </section>
 
-      <section id="conversa" class="conversa-ari" aria-label="Conversa com a Ari" aria-live="polite" hidden>
-        <ol id="lista-mensagens" class="mensagens"></ol>
+      <section id="conversa" class="conversa-ari" aria-label="Conversa com a Ari" hidden>
+        <ol id="lista-mensagens" class="mensagens" aria-live="polite"></ol>
       </section>
 
       <form id="formulario-chat" class="chat" action="#" method="post">
@@ -258,53 +160,89 @@
           required
           placeholder="Para onde vamos viajar? Conte sua origem e destino, datas, viajantes e orçamento."
         ></textarea>
-        <button type="button" id="botao-voz" class="botao botao--icone" aria-label="Falar a mensagem">
+        <button
+          type="button"
+          id="botao-voz"
+          class="botao botao--icone"
+          aria-label="Falar a mensagem"
+          aria-pressed="false"
+          hidden
+        >
           <span class="icone icone--microfone" aria-hidden="true"></span>
         </button>
         <button type="submit" class="botao botao--icone chat__enviar" aria-label="Enviar mensagem">
           <span class="icone icone--enviar" aria-hidden="true"></span>
         </button>
       </form>
+
+      <section
+        id="mensagem-inicial"
+        class="cartao mensagem-inicial"
+        aria-labelledby="titulo-mensagem-inicial"
+        hidden
+      >
+        <h2 id="titulo-mensagem-inicial">Como conversar com a Ari</h2>
+        <div class="mensagem-inicial__caminhos">
+          <article class="mensagem-inicial__caminho">
+            <h3>Já sabe para onde vai?</h3>
+            <p>
+              Conte tudo de uma vez: origem, destino, datas, quantas pessoas e quanto quer gastar. A Ari busca
+              direto.
+            </p>
+            <button type="button" class="mensagem-inicial__exemplo">
+              Quero ir de São Paulo para Paris de 13 a 20 de março, em 2 pessoas, com R$ 15 mil.
+            </button>
+          </article>
+          <article class="mensagem-inicial__caminho">
+            <h3>Ainda não decidiu?</h3>
+            <p>
+              Diga o que você procura (época, clima, orçamento, estilo de viagem) e a Ari sugere destinos para
+              você escolher.
+            </p>
+            <button type="button" class="mensagem-inicial__exemplo">
+              Tenho 5 dias em julho e R$ 4 mil. Quero praia saindo de São Paulo. O que você sugere?
+            </button>
+          </article>
+        </div>
+        <p class="mensagem-inicial__etapas">
+          A viagem é montada em etapas: voos, hospedagem, restaurantes e experiências. Em cada uma, escolha
+          uma opção nos cards ou peça para pular. No fim, a Ari gera o roteiro completo.
+        </p>
+        <button type="button" id="fechar-mensagem-inicial" class="botao botao--secundario">Entendi</button>
+      </section>
     </main>
 
-    <!-- Mensagem de quem está usando -->
     <template id="modelo-mensagem-usuario">
       <li class="mensagem mensagem--usuario">
-        <p class="mensagem__texto"></p>
+        <p class="mensagem__texto">Mensagem</p>
       </li>
     </template>
 
-    <!-- Resposta da Ari com os resultados de uma etapa -->
     <template id="modelo-mensagem-ari">
       <li class="mensagem mensagem--ari">
         <article class="resposta">
-          <h2 class="resposta__titulo">Título da resposta</h2>
+          <h2 class="so-leitor">Ari</h2>
           <p class="resposta__texto">Texto da Ari.</p>
           <ul class="resposta__cards"></ul>
+          <div class="resposta__acoes">
+            <button type="button" class="botao botao--contorno resposta__pular" hidden>
+              Pular esta etapa
+            </button>
+          </div>
         </article>
       </li>
     </template>
 
-    <!-- Card de voo (os textos abaixo são só exemplo; o cards.js troca tudo com textContent) -->
     <template id="modelo-card-voo">
       <li>
         <article class="card-voo">
           <header class="card-voo__cabecalho">
             <img class="card-voo__logo" src="assets/img/ai-gradient.svg" alt="" width="56" height="56" />
-            <h3 class="card-voo__companhia">TAP Air Portugal</h3>
-            <ul class="card-voo__etiquetas">
-              <li>
-                <time datetime="2026-11-20">20 nov (sex)</time> –
-                <time datetime="2026-11-25">25 nov (qua)</time>
-              </li>
-              <li>ida e volta</li>
-              <li>bagagem de mão inclusa</li>
-              <li>econômica</li>
-            </ul>
-            <p class="card-voo__preco"><data value="1200">R$ 1.200</data></p>
-            <button type="button" class="botao botao--principal card-voo__selecionar">Selecionar</button>
+            <h3 class="card-voo__companhia">Companhia</h3>
+            <ul class="card-voo__etiquetas"></ul>
+            <p class="card-voo__preco">R$ 0</p>
+            <button type="button" class="botao botao--principal card__selecionar">Selecionar</button>
           </header>
-
           <table class="card-voo__trechos">
             <caption>
               Trechos do voo
@@ -320,34 +258,53 @@
                 <th scope="col">Escalas</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Ida</th>
-                <td>Sexta, 20 de novembro</td>
-                <td>TP6767</td>
-                <td>GRU <time>11:30</time></td>
-                <td>CDG <time>02:30</time></td>
-                <td>12h30min</td>
-                <td>Direto</td>
-              </tr>
-              <tr>
-                <th scope="row">Volta</th>
-                <td>Quarta, 25 de novembro</td>
-                <td>TP6969</td>
-                <td>CDG <time>22:30</time></td>
-                <td>GRU <time>11:30</time></td>
-                <td>12h30min</td>
-                <td>Direto</td>
-              </tr>
-            </tbody>
+            <tbody></tbody>
           </table>
+          <footer class="card__rodape">
+            <p class="etiqueta-co2" hidden>
+              <span class="icone icone--folha icone--mini" aria-hidden="true"></span>
+              <span class="etiqueta-co2__texto"></span>
+            </p>
+            <a class="card__link" href="#" target="_blank" rel="noopener"
+              >Ver no Google Voos
+              <span class="icone icone--link-externo icone--mini" aria-hidden="true"></span
+            ></a>
+          </footer>
         </article>
       </li>
+    </template>
+
+    <template id="modelo-card-lugar">
+      <li>
+        <article class="card-lugar">
+          <img class="card-lugar__imagem" src="assets/img/ai-gradient.svg" alt="" width="96" height="96" />
+          <div class="card-lugar__corpo">
+            <h3 class="card-lugar__titulo">Nome do lugar</h3>
+            <p class="card-lugar__info"></p>
+            <ul class="card-lugar__etiquetas"></ul>
+          </div>
+          <div class="card-lugar__lado">
+            <p class="card-lugar__preco"></p>
+            <button type="button" class="botao botao--principal card__selecionar">Selecionar</button>
+            <a class="card__link" href="#" target="_blank" rel="noopener"
+              >Ver no site <span class="icone icone--link-externo icone--mini" aria-hidden="true"></span
+            ></a>
+          </div>
+        </article>
+      </li>
+    </template>
+
+    <template id="modelo-revisao">
+      <section class="revisao" aria-label="Resumo da viagem">
+        <ul class="revisao__itens"></ul>
+        <p class="revisao__total"></p>
+        <button type="button" class="botao botao--principal revisao__gerar">Gerar roteiro</button>
+      </section>
     </template>
 
     <script type="module" src="js/chat.js"></script>
     <script type="module" src="js/menu.js"></script>
     <script type="module" src="js/tema.js"></script>
-    <script type="module" src="js/conversas.js"></script>
+    <script type="module" src="js/voz.js"></script>
   </body>
 </html>

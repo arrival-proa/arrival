@@ -6,7 +6,7 @@
     <title>Painel do admin · Arrival</title>
     <meta name="description" content="Números gerais de uso do Arrival, sem dados pessoais." />
     <meta name="robots" content="noindex" />
-    <!-- Aplica o tema salvo antes do CSS carregar, para a tela não piscar (o botão fica no tema.js) -->
+
     <script>
       try {
         if (localStorage.getItem('arrival_tema') === 'claro') document.documentElement.dataset.tema = 'claro';
@@ -24,9 +24,6 @@
     <link rel="stylesheet" href="css/telas/admin.css" />
   </head>
   <body>
-    <!-- MENU LATERAL (igual em todas as telas internas)
-       Fechado: só os ícones. Aberto: logo, textos e conversas recentes.
-       O menu.js abre/fecha e lembra o estado. -->
     <aside id="menu-lateral" class="menu-lateral" aria-label="Menu principal">
       <div class="menu-lateral__topo">
         <a href="index.html" class="menu-lateral__logo">
@@ -76,114 +73,20 @@
               ><span class="menu-lateral__texto">Histórico</span></a
             >
           </li>
+          <li id="item-admin" hidden>
+            <a href="admin.html" class="menu-lateral__item" aria-current="page"
+              ><span class="icone icone--painel" aria-hidden="true"></span
+              ><span class="menu-lateral__texto">Painel admin</span></a
+            >
+          </li>
         </ul>
       </nav>
 
-      <!-- Últimas 10 conversas. O conversas.js vai preencher a partir do banco;
-         os itens abaixo são exemplos do wireframe. -->
       <section class="menu-lateral__conversas" aria-labelledby="titulo-conversas">
         <h2 id="titulo-conversas">Conversas recentes</h2>
-        <ul id="lista-conversas">
-          <li class="conversa">
-            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
-            <a href="index.html?conversa=1" class="conversa__link">Roteiro de viagem Paris</a>
-            <button
-              type="button"
-              class="conversa__mais"
-              aria-label="Mais opções: Roteiro de viagem Paris"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="opcoes-conversa-1"
-            >
-              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
-            </button>
-            <ul id="opcoes-conversa-1" class="conversa__opcoes" role="menu" hidden>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="renomear">
-                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="compartilhar">
-                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
-                  Compartilhar
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="excluir">
-                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
-                </button>
-              </li>
-            </ul>
-          </li>
-          <li class="conversa">
-            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
-            <a href="index.html?conversa=2" class="conversa__link">Indicação de restaurante</a>
-            <button
-              type="button"
-              class="conversa__mais"
-              aria-label="Mais opções: Indicação de restaurante"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="opcoes-conversa-2"
-            >
-              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
-            </button>
-            <ul id="opcoes-conversa-2" class="conversa__opcoes" role="menu" hidden>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="renomear">
-                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="compartilhar">
-                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
-                  Compartilhar
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="excluir">
-                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
-                </button>
-              </li>
-            </ul>
-          </li>
-          <li class="conversa">
-            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
-            <a href="index.html?conversa=3" class="conversa__link">Plano de fuga Flórida</a>
-            <button
-              type="button"
-              class="conversa__mais"
-              aria-label="Mais opções: Plano de fuga Flórida"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="opcoes-conversa-3"
-            >
-              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
-            </button>
-            <ul id="opcoes-conversa-3" class="conversa__opcoes" role="menu" hidden>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="renomear">
-                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="compartilhar">
-                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
-                  Compartilhar
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="excluir">
-                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
-                </button>
-              </li>
-            </ul>
-          </li>
-        </ul>
+        <ul id="lista-conversas"></ul>
       </section>
 
-      <!-- Logado: foto, nome e plano. Deslogado: botão "Fazer login". -->
       <footer class="menu-lateral__usuario" data-logado="false">
         <a href="perfil.html" class="usuario">
           <span class="usuario__foto" aria-hidden="true"></span>
@@ -200,7 +103,6 @@
       </footer>
     </aside>
 
-    <!-- Só números agregados (LGPD): nada de nome, e-mail ou conversa. Dados vêm de /api/admin. -->
     <main id="conteudo" class="pagina admin">
       <a href="index.html" class="voltar"
         ><span class="icone icone--voltar icone--pequeno" aria-hidden="true"></span> Voltar</a
@@ -210,7 +112,7 @@
         <h1>Painel do admin</h1>
         <p>
           Números gerais do Arrival, sem dados pessoais. Atualizado em
-          <time id="admin-atualizado" datetime="2026-11-17T09:00">17/11/2026, 09:00</time>.
+          <time id="admin-atualizado">agora</time>.
         </p>
       </header>
 
@@ -256,6 +158,10 @@
               <span class="metrica__rotulo">Buscas feitas hoje</span>
               <strong id="admin-buscas-hoje" class="metrica__valor">0</strong>
             </li>
+            <li class="metrica">
+              <span class="metrica__rotulo">Buscas no mês</span>
+              <strong id="admin-buscas-mes" class="metrica__valor">0</strong>
+            </li>
           </ul>
         </section>
 
@@ -286,7 +192,7 @@
             </thead>
             <tbody id="admin-erros">
               <tr>
-                <td colspan="3">Nenhum erro nas últimas 24 horas.</td>
+                <td colspan="3">Carregando...</td>
               </tr>
             </tbody>
           </table>

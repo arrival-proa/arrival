@@ -1,8 +1,3 @@
-// js/ui.js · pequenas ajudas de tela usadas em várias páginas.
-// Regra do projeto: texto vindo de fora entra com textContent, nunca innerHTML.
-
-// Mostra (ou esconde, com texto vazio) um aviso .aviso / .formulario__erro.
-// tipo: 'info' | 'sucesso' | 'erro'
 export function mostrarAviso(elemento, mensagem, tipo = 'info') {
   if (!elemento) return;
   elemento.textContent = mensagem || '';
@@ -10,7 +5,6 @@ export function mostrarAviso(elemento, mensagem, tipo = 'info') {
   elemento.hidden = !mensagem;
 }
 
-// Liga todos os botões "mostrar senha" da página (.mostrar-senha + aria-controls).
 export function ligarMostrarSenha() {
   document.querySelectorAll('.mostrar-senha').forEach((botao) => {
     const campo = document.getElementById(botao.getAttribute('aria-controls'));
@@ -25,7 +19,6 @@ export function ligarMostrarSenha() {
   });
 }
 
-// Liga a janela dos termos: abre pelo botão .botao-termos e fecha clicando fora.
 export function ligarJanelaTermos() {
   const janela = document.getElementById('janela-termos');
   if (!janela) return;
@@ -39,7 +32,6 @@ export function ligarJanelaTermos() {
   });
 }
 
-// Botão em estado de "carregando": trava e troca o texto.
 export function definirCarregando(botao, carregando, textoCarregando = 'Aguarde...') {
   if (!botao) return;
   if (!botao.dataset.textoOriginal) botao.dataset.textoOriginal = botao.textContent;
@@ -48,7 +40,6 @@ export function definirCarregando(botao, carregando, textoCarregando = 'Aguarde.
   botao.textContent = carregando ? textoCarregando : botao.dataset.textoOriginal;
 }
 
-// Traduz as mensagens de erro do Supabase Auth para português.
 const ERROS = [
   [/invalid login credentials/i, 'E-mail ou senha incorretos.'],
   [/email not confirmed/i, 'Confirme seu e-mail antes de entrar. Procure o link na sua caixa de entrada.'],
@@ -67,7 +58,6 @@ export function traduzirErro(erro) {
   return encontrado ? encontrado[1] : 'Algo deu errado. Tente de novo em instantes.';
 }
 
-// Iniciais para a foto padrão: "Ana Souza" → "AS"
 export function iniciais(nome = '') {
   const [primeiro = '', segundo = ''] = nome.trim().split(/\s+/);
   return ((primeiro[0] || '?') + (segundo[0] || primeiro[1] || '')).toUpperCase();

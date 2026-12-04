@@ -1,28 +1,19 @@
-/* ==========================================================
-   ARRIVAL · telas/inicio.css
-   Tela inicial (index.html): boas-vindas, campo do chat, barra de
-   etapas, balões e cards de resultado.
-   Dois estados: sem conversa (tudo no centro) e .inicio--conversando
-   (etapas no topo, mensagens no meio, campo embaixo). O chat.js troca.
-   ========================================================== */
-
 .inicio {
   flex: 1;
   min-width: 0;
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   align-items: center;
   gap: var(--espaco-5);
   padding: var(--espaco-6) var(--espaco-7);
+  overflow-y: auto;
 }
 
 .inicio--conversando {
   justify-content: flex-start;
 }
-
-/* ---------- Boas-vindas ---------- */
 
 .boas-vindas {
   text-align: center;
@@ -36,8 +27,6 @@
 #nome-usuario {
   color: var(--cor-destaque);
 }
-
-/* ---------- Campo do chat ---------- */
 
 .chat {
   width: 100%;
@@ -65,7 +54,7 @@
   resize: none;
   background: transparent;
   font-size: var(--texto-pequeno);
-  field-sizing: content; /* cresce com o texto onde o navegador suporta */
+  field-sizing: content;
 }
 
 .chat textarea::placeholder {
@@ -75,8 +64,6 @@
 .chat__enviar {
   color: var(--cor-destaque);
 }
-
-/* ---------- Barra de etapas ---------- */
 
 .progresso {
   width: 100%;
@@ -89,7 +76,6 @@
   position: relative;
 }
 
-/* Trilho atrás dos ícones */
 .progresso ol::before {
   content: '';
   position: absolute;
@@ -111,7 +97,6 @@
   color: var(--cor-icones);
 }
 
-/* Quadradinho do ícone (fica atrás do desenho) */
 .progresso__marcador {
   display: grid;
   place-items: center;
@@ -126,12 +111,18 @@
   color: var(--cor-destaque);
 }
 
+.progresso__etapa--pulada {
+  opacity: 0.55;
+}
+
+.progresso__etapa--feita .progresso__marcador {
+  box-shadow: inset 0 0 0 0.125rem var(--cor-destaque);
+}
+
 .progresso__etapa[aria-current='step'] .progresso__marcador {
   background: var(--gradiente-principal);
   color: var(--cor-sobre-destaque);
 }
-
-/* ---------- Mensagens ---------- */
 
 .conversa-ari {
   flex: 1;
@@ -180,20 +171,6 @@
   gap: var(--espaco-4);
   margin-top: var(--espaco-5);
 }
-
-/* "A Ari está digitando..." */
-.mensagem--carregando .resposta__texto::after {
-  content: '…';
-  animation: piscar 1s steps(3) infinite;
-}
-
-@keyframes piscar {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* ---------- Card de voo ---------- */
 
 .card-voo {
   display: grid;
@@ -275,7 +252,279 @@
   padding: var(--espaco-1) var(--espaco-2);
 }
 
-/* ---------- Telas menores ---------- */
+.mensagem-inicial {
+  max-width: 48rem;
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.mensagem-inicial h2 {
+  font-size: var(--texto-grande);
+}
+
+.mensagem-inicial__caminhos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-4);
+}
+
+.mensagem-inicial__caminho {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-superficie-2);
+}
+
+.mensagem-inicial__caminho h3 {
+  font-size: var(--texto-normal);
+}
+
+.mensagem-inicial__caminho p,
+.mensagem-inicial__etapas {
+  font-size: var(--texto-pequeno);
+  color: var(--cor-texto-suave);
+}
+
+.mensagem-inicial__exemplo {
+  margin-top: var(--espaco-1);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 0.0625rem dashed var(--cor-destaque);
+  border-radius: var(--raio-pequeno);
+  font-size: var(--texto-mini);
+  text-align: left;
+  color: var(--cor-destaque);
+  transition: background-color var(--transicao);
+}
+
+.mensagem-inicial__exemplo:hover {
+  background-color: var(--cor-hover);
+}
+
+.mensagem-inicial .botao {
+  justify-self: end;
+}
+
+.mensagem--erro .resposta {
+  border: 0.0625rem solid var(--cor-erro);
+}
+
+.mensagem--carregando .resposta__texto::after {
+  content: '';
+  display: inline-block;
+  width: 1.5em;
+  text-align: left;
+  animation: reticencias 1.2s steps(4) infinite;
+}
+
+@keyframes reticencias {
+  0% {
+    content: '';
+  }
+  25% {
+    content: '.';
+  }
+  50% {
+    content: '..';
+  }
+  75% {
+    content: '...';
+  }
+}
+
+.resposta__texto {
+  white-space: pre-line;
+}
+
+.resposta__acoes:empty,
+.resposta__acoes:not(:has(:not([hidden]))) {
+  display: none;
+}
+
+.resposta__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-4);
+}
+
+.resposta__acoes .botao {
+  min-height: 2.25rem;
+  font-size: var(--texto-mini);
+}
+
+.card--escolhido {
+  border-color: var(--cor-destaque) !important;
+  box-shadow: var(--anel-foco);
+}
+
+.card__selecionar {
+  min-height: 2.25rem;
+  font-size: var(--texto-mini);
+}
+
+.card__rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  font-size: var(--texto-mini);
+  color: var(--cor-destaque);
+}
+
+.card__link:hover {
+  text-decoration: underline;
+}
+
+.etiqueta-co2 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  padding: 0.125rem var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  border: 0.0625rem solid currentColor;
+  font-size: var(--texto-mini);
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.etiqueta-co2--baixa {
+  color: var(--cor-sucesso);
+}
+
+.etiqueta-co2--alta {
+  color: var(--cor-alerta);
+}
+
+.card-lugar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--espaco-4);
+  align-items: center;
+  padding: var(--espaco-3);
+  border: 0.0625rem solid var(--cor-borda-suave);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-superficie-2);
+}
+
+.card-lugar__imagem {
+  width: 6rem;
+  height: 6rem;
+  object-fit: cover;
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-hover);
+}
+
+.card-lugar__corpo {
+  display: grid;
+  gap: var(--espaco-1);
+  min-width: 0;
+}
+
+.card-lugar__titulo {
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-normal);
+}
+
+.card-lugar__info {
+  font-size: var(--texto-mini);
+  color: var(--cor-texto-suave);
+}
+
+.card-lugar__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.card-lugar__etiquetas li {
+  padding: 0.125rem var(--espaco-3);
+  border-radius: var(--raio-pilula);
+  background-color: var(--cor-hover);
+  font-size: var(--texto-mini);
+}
+
+.card-lugar__etiquetas .etiqueta-local {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  border: 0.0625rem dashed var(--cor-destaque);
+  background-color: transparent;
+  color: var(--cor-destaque);
+  font-weight: 600;
+}
+
+.card-lugar__lado {
+  display: grid;
+  justify-items: end;
+  gap: var(--espaco-2);
+  text-align: right;
+}
+
+.card-lugar__preco {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-grande);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.card-lugar__preco small {
+  display: block;
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-mini);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.revisao {
+  display: grid;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-4);
+}
+
+.revisao__itens {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.revisao__itens li {
+  display: grid;
+  grid-template-columns: 7rem 1fr auto;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--cor-superficie-2);
+  font-size: var(--texto-pequeno);
+}
+
+.revisao__etapa {
+  color: var(--cor-destaque);
+  font-weight: 600;
+}
+
+.revisao__total {
+  justify-self: end;
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-grande);
+  font-weight: 700;
+}
+
+.revisao__gerar {
+  justify-self: end;
+}
+
+#botao-voz[aria-pressed='true'] {
+  color: var(--cor-erro);
+  background-color: var(--cor-hover);
+}
 
 @media (max-width: 48rem) {
   .inicio {
@@ -301,5 +550,38 @@
   .card-voo__trechos {
     display: block;
     overflow-x: auto;
+  }
+
+  .mensagem-inicial__caminhos {
+    grid-template-columns: 1fr;
+  }
+
+  .card-lugar {
+    grid-template-columns: auto 1fr;
+  }
+
+  .card-lugar__imagem {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .card-lugar__lado {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .card-lugar__lado .card__link {
+    grid-column: 1 / -1;
+  }
+
+  .revisao__itens li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .revisao__etapa {
+    grid-column: 1 / -1;
   }
 }

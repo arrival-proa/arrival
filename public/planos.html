@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Planos · Arrival</title>
     <meta name="description" content="Compare os planos Essencial, Pro e Crew do Arrival." />
-    <!-- Aplica o tema salvo antes do CSS carregar, para a tela não piscar (o botão fica no tema.js) -->
+
     <script>
       try {
         if (localStorage.getItem('arrival_tema') === 'claro') document.documentElement.dataset.tema = 'claro';
@@ -23,9 +23,6 @@
     <link rel="stylesheet" href="css/telas/planos.css" />
   </head>
   <body>
-    <!-- MENU LATERAL (igual em todas as telas internas)
-       Fechado: só os ícones. Aberto: logo, textos e conversas recentes.
-       O menu.js abre/fecha e lembra o estado. -->
     <aside id="menu-lateral" class="menu-lateral" aria-label="Menu principal">
       <div class="menu-lateral__topo">
         <a href="index.html" class="menu-lateral__logo">
@@ -75,114 +72,20 @@
               ><span class="menu-lateral__texto">Histórico</span></a
             >
           </li>
+          <li id="item-admin" hidden>
+            <a href="admin.html" class="menu-lateral__item"
+              ><span class="icone icone--painel" aria-hidden="true"></span
+              ><span class="menu-lateral__texto">Painel admin</span></a
+            >
+          </li>
         </ul>
       </nav>
 
-      <!-- Últimas 10 conversas. O conversas.js vai preencher a partir do banco;
-         os itens abaixo são exemplos do wireframe. -->
       <section class="menu-lateral__conversas" aria-labelledby="titulo-conversas">
         <h2 id="titulo-conversas">Conversas recentes</h2>
-        <ul id="lista-conversas">
-          <li class="conversa">
-            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
-            <a href="index.html?conversa=1" class="conversa__link">Roteiro de viagem Paris</a>
-            <button
-              type="button"
-              class="conversa__mais"
-              aria-label="Mais opções: Roteiro de viagem Paris"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="opcoes-conversa-1"
-            >
-              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
-            </button>
-            <ul id="opcoes-conversa-1" class="conversa__opcoes" role="menu" hidden>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="renomear">
-                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="compartilhar">
-                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
-                  Compartilhar
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="excluir">
-                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
-                </button>
-              </li>
-            </ul>
-          </li>
-          <li class="conversa">
-            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
-            <a href="index.html?conversa=2" class="conversa__link">Indicação de restaurante</a>
-            <button
-              type="button"
-              class="conversa__mais"
-              aria-label="Mais opções: Indicação de restaurante"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="opcoes-conversa-2"
-            >
-              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
-            </button>
-            <ul id="opcoes-conversa-2" class="conversa__opcoes" role="menu" hidden>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="renomear">
-                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="compartilhar">
-                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
-                  Compartilhar
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="excluir">
-                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
-                </button>
-              </li>
-            </ul>
-          </li>
-          <li class="conversa">
-            <span class="icone icone--conversa icone--pequeno" aria-hidden="true"></span>
-            <a href="index.html?conversa=3" class="conversa__link">Plano de fuga Flórida</a>
-            <button
-              type="button"
-              class="conversa__mais"
-              aria-label="Mais opções: Plano de fuga Flórida"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="opcoes-conversa-3"
-            >
-              <span class="icone icone--mais icone--pequeno" aria-hidden="true"></span>
-            </button>
-            <ul id="opcoes-conversa-3" class="conversa__opcoes" role="menu" hidden>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="renomear">
-                  <span class="icone icone--renomear icone--pequeno" aria-hidden="true"></span> Renomear
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="compartilhar">
-                  <span class="icone icone--compartilhar icone--pequeno" aria-hidden="true"></span>
-                  Compartilhar
-                </button>
-              </li>
-              <li role="none">
-                <button type="button" role="menuitem" data-acao="excluir">
-                  <span class="icone icone--excluir icone--pequeno" aria-hidden="true"></span> Excluir
-                </button>
-              </li>
-            </ul>
-          </li>
-        </ul>
+        <ul id="lista-conversas"></ul>
       </section>
 
-      <!-- Logado: foto, nome e plano. Deslogado: botão "Fazer login". -->
       <footer class="menu-lateral__usuario" data-logado="false">
         <a href="perfil.html" class="usuario">
           <span class="usuario__foto" aria-hidden="true"></span>
@@ -209,9 +112,8 @@
         <p>Comece de graça e faça upgrade quando quiser planejar mais.</p>
       </header>
 
-      <!-- O planos.js mostra este aviso ao clicar em "Assinar" -->
       <p id="aviso-em-breve" class="aviso" role="status" hidden>
-        Em breve! A assinatura dos planos Pro e Crew ainda não está disponível.
+        Estamos trabalhando nisso! A assinatura dos planos Pro e Crew é um recurso futuro e chega em breve.
       </p>
 
       <ul class="lista-planos">

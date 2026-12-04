@@ -1,11 +1,11 @@
 {
   "name": "arrival",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Arrival: agente de viagens com IA (Ari) que busca voos, hotéis, restaurantes e experiências reais via MCP.",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "vercel dev",

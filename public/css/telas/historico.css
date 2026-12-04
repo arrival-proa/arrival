@@ -1,9 +1,3 @@
-/* ==========================================================
-   ARRIVAL · telas/historico.css
-   Lista de roteiros salvos. Cada roteiro é um <details> que abre
-   no lugar mostrando os dias, as atividades e as ações.
-   ========================================================== */
-
 .lista-roteiros {
   width: 100%;
   max-width: 44rem;
@@ -15,8 +9,6 @@
   padding: 0;
   overflow: hidden;
 }
-
-/* ---------- Resumo (linha fechada) ---------- */
 
 .roteiro__resumo {
   display: grid;
@@ -33,7 +25,6 @@
   display: none;
 }
 
-/* Seta que gira ao abrir */
 .roteiro__resumo::after {
   content: '';
   grid-area: seta;
@@ -69,8 +60,6 @@
   color: var(--cor-texto-suave);
 }
 
-/* ---------- Conteúdo aberto ---------- */
-
 .roteiro__dias {
   display: grid;
   gap: var(--espaco-5);
@@ -102,7 +91,6 @@
   border-top: 0.0625rem solid var(--cor-borda-suave);
 }
 
-/* Linha do tempo: hora à esquerda, risco vertical, atividade à direita */
 .dia__itens {
   display: grid;
   gap: var(--espaco-5);
@@ -168,8 +156,6 @@
   gap: var(--espaco-1);
 }
 
-/* ---------- Ações do roteiro ---------- */
-
 .roteiro__acoes {
   display: flex;
   flex-wrap: wrap;
@@ -182,6 +168,36 @@
 .roteiro__acoes .botao {
   min-height: 2.5rem;
   font-size: var(--texto-mini);
+}
+
+.roteiro__aviso {
+  flex-basis: 100%;
+}
+
+.roteiro__aviso a {
+  color: var(--cor-destaque);
+  font-weight: 600;
+}
+
+.historico__carregando {
+  font-size: var(--texto-pequeno);
+  color: var(--cor-texto-suave);
+}
+
+.roteiro__custo {
+  margin: 0 var(--espaco-5);
+  padding-bottom: var(--espaco-4);
+  font-size: var(--texto-pequeno);
+  text-align: right;
+  color: var(--cor-texto-suave);
+}
+
+.roteiro__custo strong {
+  color: var(--cor-titulo);
+}
+
+.roteiro--destaque {
+  box-shadow: var(--sombra-card), var(--anel-foco);
 }
 
 @media (max-width: 48rem) {

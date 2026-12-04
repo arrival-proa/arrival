@@ -1,29 +1,14 @@
-/* ==========================================================
-   ARRIVAL · base.css
-   Variáveis do tema, reset e tipografia. Vale para todas as telas.
-
-   Regras do projeto:
-   - Cor, fonte, raio e sombra só por variável (var(--...)).
-     Cor escrita direto (#a28cf8) só aqui dentro.
-   - Tema escuro é o padrão. O claro liga com <html data-tema="claro">
-     (o tema.js coloca e lembra a escolha).
-   - Desktop first: o CSS base é o desktop; telas menores entram com
-     @media (max-width: 64rem) e @media (max-width: 48rem).
-   ========================================================== */
-
 :root {
   color-scheme: dark;
 
-  /* ---------- Fontes ---------- */
   --fonte-titulo: 'Outfit', system-ui, sans-serif;
   --fonte-texto: 'Plus Jakarta Sans', system-ui, sans-serif;
 
-  /* ---------- Cores do tema escuro ---------- */
-  --cor-fundo: #0c0a13; /* fundo da página */
-  --cor-superficie: #1c192b; /* menu lateral, cards, painéis */
-  --cor-superficie-2: #201b39; /* cards por cima de outra superfície */
-  --cor-hover: #2b2451; /* fundo ao passar o mouse */
-  --cor-mensagem-usuario: #302548; /* balão de quem está usando */
+  --cor-fundo: #0c0a13;
+  --cor-superficie: #1c192b;
+  --cor-superficie-2: #201b39;
+  --cor-hover: #2b2451;
+  --cor-mensagem-usuario: #302548;
 
   --cor-titulo: #e1e4f8;
   --cor-texto: #e1e4f8;
@@ -34,9 +19,9 @@
   --cor-borda: #9690ad;
   --cor-borda-suave: rgba(162, 140, 248, 0.16);
 
-  --cor-destaque: #a28cf8; /* lilás da marca: links, ícones ativos */
-  --cor-destaque-forte: #6d50de; /* fim do degradê, hover de botão */
-  --cor-sobre-destaque: #ffffff; /* texto em cima do degradê */
+  --cor-destaque: #a28cf8;
+  --cor-destaque-forte: #6d50de;
+  --cor-sobre-destaque: #ffffff;
   --cor-selo-fundo: #e7deff;
   --cor-selo-texto: #7655d8;
 
@@ -47,20 +32,18 @@
   --gradiente-principal: linear-gradient(90deg, #a28cf8 0%, #6d50de 100%);
   --gradiente-crew: linear-gradient(90deg, #a28cf8 0%, #ba6fdb 100%);
 
-  /* ---------- Sombras ---------- */
-  --sombra-elemento: 0.125rem 0 0.75rem #0c0a13; /* botões e campos "flutuando" */
+
+  --sombra-elemento: 0.125rem 0 0.75rem #0c0a13;
   --sombra-card: 0 0.875rem 2.25rem rgba(0, 0, 0, 0.35);
   --sombra-flutuante: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.5);
   --anel-foco: 0 0 0 0.1875rem rgba(162, 140, 248, 0.25);
-  --fundo-janela: rgba(6, 5, 14, 0.72); /* atrás do dialog */
+  --fundo-janela: rgba(6, 5, 14, 0.72);
 
-  /* ---------- Raios ---------- */
   --raio-pilula: 999px;
   --raio-card: 1.375rem;
   --raio-campo: 1.5rem;
   --raio-pequeno: 0.75rem;
 
-  /* ---------- Espaços ---------- */
   --espaco-1: 0.25rem;
   --espaco-2: 0.5rem;
   --espaco-3: 0.75rem;
@@ -69,7 +52,6 @@
   --espaco-6: 2rem;
   --espaco-7: 3rem;
 
-  /* ---------- Tamanhos de texto ---------- */
   --texto-mini: 0.75rem;
   --texto-pequeno: 0.875rem;
   --texto-normal: 1rem;
@@ -77,14 +59,12 @@
   --titulo-pagina: 1.875rem;
   --titulo-destaque: 2.5rem;
 
-  /* ---------- Medidas fixas ---------- */
   --altura-campo: 4rem;
   --altura-botao: 3rem;
   --largura-menu: 3.75rem;
   --largura-menu-aberto: 19.875rem;
   --largura-conteudo: 58.75rem;
 
-  /* ---------- Movimento ---------- */
   --transicao: 180ms ease;
   --transicao-menu: 0.4s cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -119,8 +99,6 @@
   --anel-foco: 0 0 0 0.1875rem rgba(122, 90, 248, 0.25);
   --fundo-janela: rgba(27, 19, 42, 0.4);
 }
-
-/* ---------- Reset ---------- */
 
 *,
 *::before,
@@ -164,12 +142,9 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* display: flex/grid em uma classe anularia o atributo hidden */
 [hidden] {
   display: none !important;
 }
-
-/* ---------- Página ---------- */
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -186,8 +161,6 @@ body {
     var(--cor-fundo);
 }
 
-/* url() fica fora das variáveis de propósito: caminho relativo dentro de
-   variável é resolvido de um jeito diferente em cada navegador. */
 [data-tema='claro'] body {
   background-image: url('../assets/img/background-light-desktop.webp');
 }
@@ -200,14 +173,11 @@ h3 {
   line-height: 1.2;
 }
 
-/* ---------- Acessibilidade ---------- */
-
 :focus-visible {
   outline: 0.125rem solid var(--cor-destaque);
   outline-offset: 0.1875rem;
 }
 
-/* Some da tela, mas o leitor de tela lê */
 .so-leitor {
   position: absolute;
   width: 1px;

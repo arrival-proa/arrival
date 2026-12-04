@@ -1,26 +1,12 @@
-// js/auth.js · login, cadastro, sair, redefinir senha e proteção das páginas.
-//
-// Outras telas usam:
-//   import { exigirLogin, buscarPerfil, sair } from './auth.js';
-//   const { usuario, perfil } = await exigirLogin();   // manda para o login se não estiver logado
-//
-// Em login.html e cadastro.html este arquivo também liga os formulários.
-
 import { supabase } from './supabase.js';
 import { PAGINA_INICIAL, PAGINA_LOGIN } from './config.js';
 import { mostrarAviso, ligarMostrarSenha, ligarJanelaTermos, definirCarregando, traduzirErro } from './ui.js';
 
-/* ==========================================================
-   FUNÇÕES PARA AS OUTRAS TELAS
-   ========================================================== */
-
-// Usuário logado agora (ou null).
 export async function usuarioAtual() {
   const { data } = await supabase.auth.getSession();
   return data.session?.user ?? null;
 }
 
-// Linha da tabela perfis do usuário logado (nome, foto_url, plano, admin...).
 export async function buscarPerfil(usuario) {
   if (!usuario) return null;
   const { data, error } = await supabase.from('perfis').select('*').eq('id', usuario.id).single();
@@ -31,14 +17,12 @@ export async function buscarPerfil(usuario) {
   return data;
 }
 
-// Para páginas que só funcionam logado (histórico, perfil, admin).
-// Quem não está logado vai para o login e volta para cá depois.
 export async function exigirLogin({ somenteAdmin = false } = {}) {
   const usuario = await usuarioAtual();
   if (!usuario) {
     const voltarPara = encodeURIComponent(location.pathname.split('/').pop() + location.search);
     location.replace(`${PAGINA_LOGIN}?voltar=${voltarPara}`);
-    return new Promise(() => {}); // a página está saindo: não continua o código
+    return new Promise(() => {});
   }
 
   const perfil = await buscarPerfil(usuario);
@@ -54,13 +38,10 @@ export async function sair() {
   location.href = PAGINA_INICIAL;
 }
 
-// Endereço completo de uma página do site (funciona no Live Server, na Vercel e nos previews).
 function enderecoDe(pagina) {
   return new URL(pagina, location.href).href;
 }
 
-// Para onde ir depois de entrar: ?voltar=perfil.html ou a página inicial.
-// Só aceita páginas do próprio site.
 function destinoDepoisDoLogin() {
   const voltar = new URLSearchParams(location.search).get('voltar');
   return voltar && /^[\w-]+\.html(\?.*)?$/.test(voltar) ? voltar : PAGINA_INICIAL;
@@ -73,10 +54,6 @@ async function entrarComGoogle() {
   });
   if (error) alert(traduzirErro(error));
 }
-
-/* ==========================================================
-   LOGIN (login.html): entrar, recuperar senha e nova senha
-   ========================================================== */
 
 const blocos = {
   entrar: document.getElementById('bloco-entrar'),
@@ -95,12 +72,10 @@ if (blocos.entrar) {
   const modo = new URLSearchParams(location.search).get('modo');
   mostrarBloco(blocos[modo] ? modo : 'entrar');
 
-  // O link do e-mail de redefinir senha abre esta página já com uma sessão temporária
   supabase.auth.onAuthStateChange((evento) => {
     if (evento === 'PASSWORD_RECOVERY') mostrarBloco('nova-senha');
   });
 
-  // Entrar
   const formEntrar = document.getElementById('formulario-entrar');
   const erroEntrar = document.getElementById('erro-entrar');
 
@@ -120,7 +95,6 @@ if (blocos.entrar) {
     location.href = destinoDepoisDoLogin();
   });
 
-  // Recuperar senha: manda o e-mail com o link
   const formRecuperar = document.getElementById('formulario-recuperar');
   const erroRecuperar = document.getElementById('erro-recuperar');
   const avisoRecuperar = document.getElementById('aviso-recuperar');
@@ -141,7 +115,6 @@ if (blocos.entrar) {
     avisoRecuperar.hidden = false;
   });
 
-  // Nova senha (depois de clicar no link do e-mail)
   const formNovaSenha = document.getElementById('formulario-nova-senha');
   const erroNovaSenha = document.getElementById('erro-nova-senha');
 
@@ -158,10 +131,6 @@ if (blocos.entrar) {
     location.href = PAGINA_INICIAL;
   });
 }
-
-/* ==========================================================
-   CADASTRO (cadastro.html)
-   ========================================================== */
 
 const formularioCadastro = document.getElementById('formulario-cadastro');
 
@@ -188,7 +157,6 @@ if (formularioCadastro) {
     erro.hidden = true;
   }
 
-  // Cada regra devolve a mensagem de erro, ou '' se estiver tudo certo
   const regras = [
     [
       campoEmail,
@@ -219,7 +187,6 @@ if (formularioCadastro) {
     return !mensagem;
   }
 
-  // Depois do primeiro erro, a mensagem atualiza enquanto a pessoa digita
   regras.forEach(([campo, idErro, regra]) => {
     const evento = campo.type === 'checkbox' ? 'change' : 'input';
     campo.addEventListener(evento, () => {
@@ -246,7 +213,6 @@ if (formularioCadastro) {
       email: campoEmail.value.trim(),
       password: campoSenha.value,
       options: {
-        // O banco copia estes dados para a tabela perfis (função criar_perfil)
         data: { nome: campoNome.value.trim(), termos_aceitos_em: new Date().toISOString() },
         emailRedirectTo: enderecoDe(PAGINA_INICIAL),
       },
@@ -256,7 +222,6 @@ if (formularioCadastro) {
 
     if (error) return mostrarAviso(erroCadastro, traduzirErro(error), 'erro');
 
-    // Com "Confirm email" ligado, o Supabase não devolve sessão: falta clicar no link
     if (!data.session) {
       formularioCadastro.reset();
       mostrarAviso(
@@ -270,10 +235,6 @@ if (formularioCadastro) {
   });
 }
 
-/* ==========================================================
-   Comum ao login e ao cadastro
-   ========================================================== */
-
 if (blocos.entrar || formularioCadastro) {
   ligarMostrarSenha();
   ligarJanelaTermos();
@@ -281,7 +242,6 @@ if (blocos.entrar || formularioCadastro) {
     .querySelectorAll('.botao-google')
     .forEach((botao) => botao.addEventListener('click', entrarComGoogle));
 
-  // Já está logado? Não precisa ver o login de novo (exceto no "criar nova senha")
   const modo = new URLSearchParams(location.search).get('modo');
   if (modo !== 'nova-senha') {
     usuarioAtual().then((usuario) => {
