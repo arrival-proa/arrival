@@ -1,8 +1,3 @@
--- ---------------------------------------------------------------------
--- 1. TABELAS
--- ---------------------------------------------------------------------
-
--- Dados extras de cada conta. O id é o mesmo de auth.users.
 create table if not exists public.perfis (
   id                uuid primary key references auth.users (id) on delete cascade,
   nome              text check (char_length(nome) <= 80),
@@ -10,12 +5,11 @@ create table if not exists public.perfis (
   admin             boolean not null default false,
   plano             text not null default 'gratuito'
                       check (plano in ('gratuito', 'pro', 'crew')),
-  boas_vindas_vista boolean not null default false,   -- já viu a mensagem inicial da Ari
+  boas_vindas_vista boolean not null default false,
   termos_aceitos_em timestamptz,
   criado_em         timestamptz not null default now()
 );
 
--- Conversas com a Ari (o banco guarda só as 10 mais recentes por conta).
 create table if not exists public.conversas (
   id            uuid primary key default gen_random_uuid(),
   usuario_id    uuid not null default auth.uid()
@@ -24,24 +18,27 @@ create table if not exists public.conversas (
   etapa_atual   text not null default 'voos'
                   check (etapa_atual in ('voos', 'hospedagem', 'restaurantes', 'experiencias', 'fim')),
   orcamento     numeric(10, 2) check (orcamento is null or orcamento >= 0),
+  estado        jsonb not null default '{}'::jsonb,
   criado_em     timestamptz not null default now(),
   atualizado_em timestamptz not null default now()
 );
 create index if not exists conversas_usuario_idx
   on public.conversas (usuario_id, atualizado_em desc);
 
--- Mensagens de cada conversa.
 create table if not exists public.mensagens (
   id          uuid primary key default gen_random_uuid(),
   conversa_id uuid not null references public.conversas (id) on delete cascade,
   autor       text not null check (autor in ('usuario', 'ari')),
   texto       text not null check (char_length(texto) <= 8000),
+  dados       jsonb,
   criado_em   timestamptz not null default now()
 );
 create index if not exists mensagens_conversa_idx
   on public.mensagens (conversa_id, criado_em);
 
--- Roteiros gerados. Continuam no histórico mesmo se a conversa for apagada.
+alter table public.conversas add column if not exists estado jsonb not null default '{}'::jsonb;
+alter table public.mensagens add column if not exists dados jsonb;
+
 create table if not exists public.viagens (
   id          uuid primary key default gen_random_uuid(),
   usuario_id  uuid not null default auth.uid()
@@ -59,7 +56,6 @@ create table if not exists public.viagens (
 create index if not exists viagens_usuario_idx
   on public.viagens (usuario_id, criado_em desc);
 
--- Itens de cada roteiro (voo, hotel, restaurante, experiência).
 create table if not exists public.itens_viagem (
   id        uuid primary key default gen_random_uuid(),
   viagem_id uuid not null references public.viagens (id) on delete cascade,
@@ -67,22 +63,19 @@ create table if not exists public.itens_viagem (
   dia       date,
   refeicao  text check (refeicao in ('cafe', 'almoco', 'jantar')),
   ordem     smallint not null default 0,
-  dados     jsonb not null default '{}'::jsonb  -- o resultado no formato do contrato
+  dados     jsonb not null default '{}'::jsonb
 );
 create index if not exists itens_viagem_viagem_idx
   on public.itens_viagem (viagem_id, dia, ordem);
 
--- Plano Crew: o titular assina e convida até 3 pessoas.
--- Cada pessoa tem a própria conta; quem é membro usa o plano Crew do titular.
 create table if not exists public.crew_membros (
-  usuario_id uuid primary key references auth.users (id) on delete cascade,  -- cada pessoa: um Crew só
-  dono_id    uuid not null references auth.users (id) on delete cascade,     -- o titular que pagou
+  usuario_id uuid primary key references auth.users (id) on delete cascade,
+  dono_id    uuid not null references auth.users (id) on delete cascade,
   entrou_em  timestamptz not null default now(),
   check (usuario_id <> dono_id)
 );
 create index if not exists crew_membros_dono_idx on public.crew_membros (dono_id);
 
--- Convites pendentes, por e-mail. A pessoa aceita ou recusa pela própria conta.
 create table if not exists public.crew_convites (
   id        uuid primary key default gen_random_uuid(),
   dono_id   uuid not null references auth.users (id) on delete cascade,
@@ -91,7 +84,6 @@ create table if not exists public.crew_convites (
   unique (dono_id, email)
 );
 
--- Quem do Crew participa de cada roteiro. O roteiro aparece no histórico de cada participante.
 create table if not exists public.participantes_viagem (
   viagem_id     uuid not null references public.viagens (id) on delete cascade,
   usuario_id    uuid not null references auth.users (id) on delete cascade,
@@ -100,8 +92,6 @@ create table if not exists public.participantes_viagem (
 );
 create index if not exists participantes_usuario_idx on public.participantes_viagem (usuario_id);
 
--- Contagem de buscas por conta e por dia (o limite mensal soma os dias do mês).
--- Só o back-end (chave secreta) acessa.
 create table if not exists public.uso_diario (
   usuario_id uuid not null references auth.users (id) on delete cascade,
   dia        date not null default (now() at time zone 'America/Sao_Paulo')::date,
@@ -109,7 +99,6 @@ create table if not exists public.uso_diario (
   primary key (usuario_id, dia)
 );
 
--- Registro de falhas para a tela de admin. Só o back-end escreve e lê.
 create table if not exists public.erros (
   id       bigint generated always as identity primary key,
   quando   timestamptz not null default now(),
@@ -118,16 +107,6 @@ create table if not exists public.erros (
 );
 create index if not exists erros_quando_idx on public.erros (quando desc);
 
-
--- ---------------------------------------------------------------------
--- 2. FUNÇÕES E TRIGGERS
--- ---------------------------------------------------------------------
-
--- 2.1 Cria o perfil sozinho quando alguém se cadastra.
--- Cadastro por e-mail: o front manda nome e data de aceite dos termos em options.data do signUp:
---   supabase.auth.signUp({ email, password, options: { data: { nome, termos_aceitos_em } } })
--- Entrar com Google: o Google manda full_name e avatar_url; o aceite dos termos
--- é gravado pelo front no primeiro acesso (perfis.termos_aceitos_em).
 create or replace function public.criar_perfil()
 returns trigger
 language plpgsql
@@ -154,12 +133,6 @@ create trigger ao_criar_conta
   after insert on auth.users
   for each row execute function public.criar_perfil();
 
-
--- 2.2 Limites de cada plano. Mudou um plano? Mude só esta tabela.
---   gratuito: 4 roteiros e 40 buscas por mês
---   pro:      8 roteiros e 100 buscas por mês
---   crew:     16 roteiros por mês e 12 buscas por DIA
--- O mês é o mês do calendário, no horário de Brasília.
 create or replace function public.limites_do_plano(p_plano text)
 returns table (roteiros_mes integer, buscas integer, periodo_buscas text)
 language sql
@@ -175,14 +148,11 @@ as $$
   where l.plano = coalesce(p_plano, 'gratuito');
 $$;
 
--- Início do dia e do mês atuais em Brasília.
 create or replace function public.inicio_do_mes()
 returns timestamptz language sql stable set search_path = '' as $$
   select date_trunc('month', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo';
 $$;
 
--- Titular do Crew de uma pessoa (ela mesma, se for a titular), ou null se não estiver num Crew.
--- Se o titular sair do plano Crew, os membros voltam sozinhos para o próprio plano.
 create or replace function public.dono_do_crew(p_usuario uuid)
 returns uuid language sql stable security definer set search_path = '' as $$
   select case
@@ -194,7 +164,6 @@ returns uuid language sql stable security definer set search_path = '' as $$
   end;
 $$;
 
--- Plano que vale para a pessoa: Crew se estiver num Crew ativo; senão, o do próprio perfil.
 create or replace function public.plano_de(p_usuario uuid)
 returns text language sql stable security definer set search_path = '' as $$
   select case
@@ -204,8 +173,6 @@ returns text language sql stable security definer set search_path = '' as $$
   end;
 $$;
 
-
--- 2.3 Limite de roteiros por mês, conforme o plano da conta.
 create or replace function public.limite_roteiros_mes()
 returns trigger
 language plpgsql
@@ -234,9 +201,6 @@ create trigger limite_roteiros
   before insert on public.viagens
   for each row execute function public.limite_roteiros_mes();
 
-
--- 2.4 Guarda só as 10 conversas mais recentes de cada conta.
--- Apaga as mais antigas (e as mensagens delas); o roteiro gerado continua.
 create or replace function public.manter_ultimas_conversas()
 returns trigger
 language plpgsql
@@ -244,7 +208,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  -- A conversa recém-criada nunca é apagada; das outras, ficam as 9 mais recentes.
+
   delete from public.conversas
   where id in (
     select id from public.conversas
@@ -262,9 +226,6 @@ create trigger ultimas_conversas
   after insert on public.conversas
   for each row execute function public.manter_ultimas_conversas();
 
-
--- 2.5 Atualiza conversas.atualizado_em quando a conversa muda
--- ou quando chega mensagem nova (para o menu mostrar a mais recente primeiro).
 create or replace function public.tocar_conversa()
 returns trigger
 language plpgsql
@@ -291,9 +252,6 @@ create trigger mensagem_nova
   after insert on public.mensagens
   for each row execute function public.tocar_conversa();
 
-
--- 2.6 Buscas. Só o api/chat.js chama estas duas funções (com a chave secreta).
--- Antes de chamar a IA: buscas_disponiveis(usuario) > 0? Depois: registrar_buscas(usuario, quantas usou).
 create or replace function public.registrar_buscas(p_usuario uuid, p_quantidade integer default 1)
 returns integer
 language sql
@@ -325,9 +283,6 @@ as $$
   from public.limites_do_plano(public.plano_de(p_usuario)) l;
 $$;
 
-
--- 2.7 Resumo do uso da própria conta, para o perfil, a tela de planos e o chat.
--- No front: const { data } = await supabase.rpc('meu_uso')
 create or replace function public.meu_uso()
 returns table (
   plano text, roteiros_usados integer, roteiros_limite integer,
@@ -350,10 +305,6 @@ as $$
   where auth.uid() is not null;
 $$;
 
-
--- 2.8 Plano Crew. O site chama estas funções com supabase.rpc('nome', { parametros }).
-
--- Ajudantes usados nas regras de segurança (RLS).
 create or replace function public.pode_ver_viagem(p_viagem uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.viagens where id = p_viagem and usuario_id = auth.uid())
@@ -371,7 +322,6 @@ returns boolean language sql stable security definer set search_path = '' as $$
      and public.dono_do_crew(auth.uid()) = public.dono_do_crew(p_usuario);
 $$;
 
--- Quando alguém sai do Crew, deixa de ver os roteiros dos outros e os outros deixam de ver os dela.
 create or replace function public.limpar_participacoes(p_usuario uuid)
 returns void language sql security definer set search_path = '' as $$
   delete from public.participantes_viagem p
@@ -381,7 +331,6 @@ returns void language sql security definer set search_path = '' as $$
        or (v.usuario_id = p_usuario and p.usuario_id <> p_usuario));
 $$;
 
--- Titular convida pelo e-mail (no máximo 3 pessoas além dele).
 create or replace function public.convidar_para_crew(p_email text)
 returns void language plpgsql security definer set search_path = '' as $$
 declare
@@ -405,7 +354,6 @@ begin
 end;
 $$;
 
--- Convites que chegaram para mim.
 create or replace function public.meus_convites_crew()
 returns table (id uuid, titular text, criado_em timestamptz)
 language sql stable security definer set search_path = '' as $$
@@ -441,7 +389,6 @@ returns void language sql security definer set search_path = '' as $$
    where id = p_convite and email = (select lower(email) from auth.users where id = auth.uid());
 $$;
 
--- Membro sai do Crew por conta própria.
 create or replace function public.sair_do_crew()
 returns void language plpgsql security definer set search_path = '' as $$
 begin
@@ -450,7 +397,6 @@ begin
 end;
 $$;
 
--- Titular remove alguém do Crew.
 create or replace function public.remover_do_crew(p_usuario uuid)
 returns void language plpgsql security definer set search_path = '' as $$
 begin
@@ -462,7 +408,6 @@ begin
 end;
 $$;
 
--- Quem está no meu Crew (para a tela de perfil e para escolher participantes do roteiro).
 create or replace function public.meu_crew()
 returns table (usuario_id uuid, nome text, foto_url text, titular boolean, sou_eu boolean)
 language sql stable security definer set search_path = '' as $$
@@ -476,23 +421,17 @@ language sql stable security definer set search_path = '' as $$
    order by p.id = g.dono desc, p.nome;
 $$;
 
-
--- ---------------------------------------------------------------------
--- 3. SEGURANÇA (RLS): cada conta só enxerga e altera o que é dela
--- ---------------------------------------------------------------------
-
 alter table public.perfis       enable row level security;
 alter table public.conversas    enable row level security;
 alter table public.mensagens    enable row level security;
 alter table public.viagens      enable row level security;
 alter table public.itens_viagem enable row level security;
 alter table public.participantes_viagem enable row level security;
-alter table public.crew_membros enable row level security;  -- sem políticas: só pelas funções do Crew
+alter table public.crew_membros enable row level security;
 alter table public.crew_convites enable row level security;
-alter table public.uso_diario   enable row level security;  -- sem políticas: só o back-end
-alter table public.erros        enable row level security;  -- sem políticas: só o back-end
+alter table public.uso_diario   enable row level security;
+alter table public.erros        enable row level security;
 
--- perfis: ler e editar o próprio perfil
 drop policy if exists "perfil: ler o proprio" on public.perfis;
 create policy "perfil: ler o proprio" on public.perfis
   for select to authenticated
@@ -504,14 +443,12 @@ create policy "perfil: editar o proprio" on public.perfis
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
 
--- conversas
 drop policy if exists "conversas: so as proprias" on public.conversas;
 create policy "conversas: so as proprias" on public.conversas
   for all to authenticated
   using ((select auth.uid()) = usuario_id)
   with check ((select auth.uid()) = usuario_id);
 
--- mensagens: só de conversas da própria conta
 drop policy if exists "mensagens: so das proprias conversas" on public.mensagens;
 create policy "mensagens: so das proprias conversas" on public.mensagens
   for all to authenticated
@@ -524,7 +461,6 @@ create policy "mensagens: so das proprias conversas" on public.mensagens
     where c.id = conversa_id and c.usuario_id = (select auth.uid())
   ));
 
--- viagens: ver as próprias e as que me adicionaram; mudar só as próprias
 drop policy if exists "viagens: so as proprias" on public.viagens;
 drop policy if exists "viagens: ver proprias e compartilhadas" on public.viagens;
 create policy "viagens: ver proprias e compartilhadas" on public.viagens
@@ -547,7 +483,6 @@ create policy "viagens: apagar as proprias" on public.viagens
   for delete to authenticated
   using ((select auth.uid()) = usuario_id);
 
--- itens_viagem: ver se pode ver a viagem; mudar só nas próprias
 drop policy if exists "itens: so das proprias viagens" on public.itens_viagem;
 drop policy if exists "itens: ver das viagens visiveis" on public.itens_viagem;
 create policy "itens: ver das viagens visiveis" on public.itens_viagem
@@ -560,8 +495,6 @@ create policy "itens: mudar das proprias viagens" on public.itens_viagem
   using (public.e_dono_da_viagem(viagem_id))
   with check (public.e_dono_da_viagem(viagem_id));
 
--- participantes: quem vê a viagem vê os participantes;
--- o dono adiciona gente do próprio Crew; o dono ou o próprio participante pode tirar
 drop policy if exists "participantes: ver das proprias viagens" on public.participantes_viagem;
 drop policy if exists "participantes: apagar das proprias viagens" on public.participantes_viagem;
 drop policy if exists "participantes: adicionar no plano crew" on public.participantes_viagem;
@@ -586,7 +519,6 @@ create policy "participantes: tirar" on public.participantes_viagem
   for delete to authenticated
   using (public.e_dono_da_viagem(viagem_id) or usuario_id = (select auth.uid()));
 
--- convites do Crew: o titular vê e cancela os que mandou (criar é pela função convidar_para_crew)
 drop policy if exists "convites: ver os que mandei" on public.crew_convites;
 create policy "convites: ver os que mandei" on public.crew_convites
   for select to authenticated
@@ -596,13 +528,6 @@ drop policy if exists "convites: cancelar os que mandei" on public.crew_convites
 create policy "convites: cancelar os que mandei" on public.crew_convites
   for delete to authenticated
   using ((select auth.uid()) = dono_id);
-
-
--- ---------------------------------------------------------------------
--- 4. PERMISSÕES POR PAPEL
--- anon = visitante sem login; authenticated = usuário logado.
--- A chave secreta (back-end) ignora tudo isso.
--- ---------------------------------------------------------------------
 
 revoke all on public.perfis, public.conversas, public.mensagens, public.viagens,
               public.itens_viagem, public.participantes_viagem, public.crew_membros,
@@ -615,12 +540,9 @@ grant select, insert, update, delete
 grant select, insert, delete on public.participantes_viagem to authenticated;
 grant select, delete on public.crew_convites to authenticated;
 
--- No perfil, o usuário só pode mudar estes campos.
--- admin e plano ficam de fora: só mudam pelo painel do Supabase ou pelo back-end.
 grant select on public.perfis to authenticated;
 grant update (nome, foto_url, boas_vindas_vista, termos_aceitos_em) on public.perfis to authenticated;
 
--- Funções internas não podem ser chamadas pelo site.
 revoke execute on function public.registrar_buscas(uuid, integer) from public, anon, authenticated;
 revoke execute on function public.buscas_disponiveis(uuid)       from public, anon, authenticated;
 revoke execute on function public.criar_perfil()                 from public, anon, authenticated;
@@ -632,7 +554,6 @@ revoke execute on function public.tocar_conversa()               from public, an
 
 revoke execute on function public.plano_de(uuid)                 from public, anon, authenticated;
 
--- Funções que o site pode chamar (sempre agem sobre a conta de quem está logado).
 revoke execute on function public.meu_uso(), public.meu_crew(), public.meus_convites_crew(),
   public.convidar_para_crew(text), public.aceitar_convite_crew(uuid), public.recusar_convite_crew(uuid),
   public.sair_do_crew(), public.remover_do_crew(uuid),
@@ -643,12 +564,6 @@ grant execute on function public.meu_uso(), public.meu_crew(), public.meus_convi
   public.sair_do_crew(), public.remover_do_crew(uuid),
   public.pode_ver_viagem(uuid), public.e_dono_da_viagem(uuid), public.mesmo_crew_que_eu(uuid)
   to authenticated;
-
-
--- ---------------------------------------------------------------------
--- 5. FOTO DE PERFIL (Storage, bucket "avatares")
--- Cada foto fica em avatares/<id do usuário>/<arquivo>. Máximo 2 MB.
--- ---------------------------------------------------------------------
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('avatares', 'avatares', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
@@ -678,10 +593,3 @@ create policy "avatares: apagar na propria pasta" on storage.objects
   for delete to authenticated
   using (bucket_id = 'avatares' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
-
--- ---------------------------------------------------------------------
--- 6. DEPOIS DE RODAR
--- Para virar admin, crie sua conta pelo site e rode (trocando o e-mail):
---   update public.perfis set admin = true
---   where id = (select id from auth.users where email = 'seu-email@exemplo.com');
--- ---------------------------------------------------------------------

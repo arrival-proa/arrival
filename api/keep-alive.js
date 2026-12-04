@@ -1,5 +1,3 @@
-// api/keep-alive.js · impede que o Supabase gratuito pause por falta de uso
-// O cron da Vercel (vercel.json) chama esta rota 2 vezes por dia e envia o CRON_SECRET sozinho.
 import { createClient } from '@supabase/supabase-js';
 
 export async function GET(request) {
@@ -7,7 +5,6 @@ export async function GET(request) {
     return new Response('Não autorizado', { status: 401 });
   }
 
-  // Usa a chave secreta porque as tabelas não aceitam leitura de visitantes (RLS).
   const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, {
     auth: { persistSession: false },
   });
