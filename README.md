@@ -6,24 +6,23 @@ O plano Essencial é gratuito, com até 4 roteiros e 40 buscas por mês. Baixar 
 
 O Arrival não vende nem reserva nada: a compra acontece no site oficial de cada opção.
 
-**Acesse:** https://arrival-proa.vercel.app
+## Links
 
-## Vídeo de demonstração
-
-[Assista ao vídeo do Arrival](LINK-DO-VIDEO)
+- **Site:** https://arrival-proa.vercel.app
+- **Trello:** https://trello.com/b/aaIzN98c/arrival
 
 ## Equipe
 
 | Integrante                      | Papel                                 |
 | ------------------------------- | ------------------------------------- |
 | Eduarda Vieira Santos           | PO, back-end MCP e DevOps             |
-| Murilo Silva Marcolino          | Scrum Master, dados e login, e DevOps |
+| Murilo Silva Marcolino          | Scrum Master, front-end JavaScript
 | Maria Clara Torres Ferraz       | UX/UI e front-end das telas           |
 | João Pedro Apolinário Biudes    | UX/UI, CSS e JavaScript               |
 | Gabriel Lucas Gonçalves Ramalho | Front-end JavaScript, dados e login   |
 | Ryan Silva Soares               | Front-end JavaScript                  |
 
-## Ferramentas
+## Tecnologias e ferramentas
 
 | Parte                   | Ferramenta                                              |
 | ----------------------- | ------------------------------------------------------- |
