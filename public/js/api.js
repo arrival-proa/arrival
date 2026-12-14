@@ -28,8 +28,13 @@ export async function chamarApi(caminho, corpo) {
   }
 
   const dados = await resposta.json().catch(() => ({}));
-  if (!resposta.ok)
-    throw new ErroDaAri(dados.erro || 'A Ari não conseguiu responder. Tente de novo.', resposta.status);
+  if (!resposta.ok) {
+    const padrao =
+      resposta.status === 504
+        ? 'A busca demorou mais que o normal. Tente de novo em instantes.'
+        : 'A Ari não conseguiu responder. Tente de novo.';
+    throw new ErroDaAri(dados.erro || padrao, resposta.status);
+  }
   return dados;
 }
 

@@ -667,15 +667,23 @@
 
 #lista-conversas {
   flex: 1;
+  overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--espaco-3);
   width: var(--largura-menu-aberto);
   padding: var(--espaco-1) var(--espaco-4);
 }
 
+#lista-conversas::-webkit-scrollbar {
+  display: none;
+}
+
 .conversa {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--espaco-2);
