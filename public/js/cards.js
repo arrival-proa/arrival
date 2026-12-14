@@ -62,6 +62,21 @@ function seloNegocioLocal() {
   return item;
 }
 
+function seloDoOrcamento(card) {
+  if (card.acimaDoOrcamento) {
+    const valor = Number(card.acimaDoOrcamento) > 0 ? ` em ${formatarReais(card.acimaDoOrcamento)}` : '';
+    const item = etiqueta(`Acima do orçamento${valor}`);
+    item.className = 'etiqueta-alerta';
+    return item;
+  }
+  if (card.dentroDoOrcamento) {
+    const item = etiqueta('Dentro do orçamento');
+    item.className = 'etiqueta-ok';
+    return item;
+  }
+  return null;
+}
+
 function linhaDeTrecho(rotulo, trecho) {
   const linha = document.createElement('tr');
   const cabeca = document.createElement('th');
@@ -109,6 +124,8 @@ function criarCardVoo(card) {
   if (card.classe) etiquetas.append(etiqueta(card.classe.toLowerCase()));
   if (card.bagagem) etiquetas.append(etiqueta(card.bagagem.toLowerCase()));
   if (card.adultos > 1) etiquetas.append(etiqueta(`${card.adultos} pessoas`));
+  const orcamento = seloDoOrcamento(card);
+  if (orcamento) etiquetas.append(orcamento);
   if (card.dadoDeExemplo) etiquetas.append(etiqueta('dado de exemplo'));
 
   fragmento.querySelector('.card-voo__preco').textContent = formatarReais(card.preco);
@@ -152,7 +169,7 @@ function precoDoLugar(card) {
 }
 
 const TEXTO_DO_LINK = {
-  hotel: 'Ver no Google Hotéis',
+  hotel: 'Ver hospedagem',
   restaurante: 'Ver no mapa',
   experiencia: 'Ver no mapa',
 };
@@ -173,6 +190,8 @@ function criarCardLugar(card) {
     etiquetas.append(etiqueta(`★ ${card.nota}${card.avaliacoes ? ` (${card.avaliacoes})` : ''}`));
   if (card.noites) etiquetas.append(etiqueta(`${card.noites} noite${card.noites > 1 ? 's' : ''}`));
   (card.comodidades ?? []).forEach((item) => etiquetas.append(etiqueta(item)));
+  const orcamento = seloDoOrcamento(card);
+  if (orcamento) etiquetas.append(orcamento);
   if (card.dadoDeExemplo) etiquetas.append(etiqueta('dado de exemplo'));
 
   fragmento.querySelector('.card-lugar__preco').append(...precoDoLugar(card));
@@ -218,19 +237,31 @@ export function criarRevisao(estado, aoGerar) {
     const titulo = document.createElement('span');
     const preco = document.createElement('span');
 
-    if (!escolha || escolha.pulada) {
+    const escolhidos = escolha?.cards ?? (escolha?.card ? [escolha.card] : []);
+    if (!escolha || escolha.pulada || !escolhidos.length) {
       titulo.textContent = 'Pulado';
       preco.textContent = '';
     } else {
-      titulo.textContent = escolha.card.titulo;
-      preco.textContent = formatarReais(escolha.card.preco);
-      total += Number(escolha.card.preco) || 0;
+      const soma = escolhidos.reduce((parcial, card) => parcial + (Number(card.preco) || 0), 0);
+      titulo.textContent = escolhidos.map((card) => card.titulo).join(', ');
+      preco.textContent = formatarReais(soma);
+      total += soma;
     }
     item.append(rotulo, titulo, preco);
     lista.append(item);
   });
 
   fragmento.querySelector('.revisao__total').textContent = `Total estimado: ${formatarReais(total)}`;
+  const situacao = fragmento.querySelector('.revisao__orcamento');
+  if (estado?.orcamento) {
+    const sobra = estado.orcamento - total;
+    situacao.hidden = false;
+    situacao.classList.toggle('revisao__orcamento--acima', sobra < 0);
+    situacao.textContent =
+      sobra < 0
+        ? `Passou ${formatarReais(-sobra)} do orçamento de ${formatarReais(estado.orcamento)}`
+        : `Dentro do orçamento de ${formatarReais(estado.orcamento)}: sobram ${formatarReais(sobra)}`;
+  }
   const botao = fragmento.querySelector('.revisao__gerar');
   if (estado?.viagemId) botao.textContent = 'Atualizar roteiro';
   if (aoGerar) botao.addEventListener('click', () => aoGerar(botao));
