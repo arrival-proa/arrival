@@ -1,5 +1,5 @@
 const ENDERECO = 'https://serpapi.com/search.json';
-const TEMPO_LIMITE_MS = 12000;
+const TEMPO_LIMITE_MS = 20000;
 
 export function usarDadosDeExemplo() {
   return process.env.USE_MOCK !== 'false' || !process.env.SERPAPI_KEY;
