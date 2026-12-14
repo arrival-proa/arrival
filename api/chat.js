@@ -183,6 +183,10 @@ export async function POST(request) {
       mensagem: { texto: resposta.texto, cards: resposta.cards, busca: resposta.busca },
     });
   } catch (erro) {
+    if (/timeout|abort/i.test(`${erro?.name} ${erro?.cause?.name} ${erro?.message}`)) {
+      await registrarErro('tempo', erro);
+      return json({ erro: 'A busca demorou mais que o normal. Tente de novo em instantes.' }, 504);
+    }
     const origem = /gemini|google|generativelanguage|model/i.test(erro?.message ?? '') ? 'gemini' : 'outro';
     await registrarErro(origem, erro);
     return json({ erro: 'A Ari teve um problema para responder. Tente de novo em instantes.' }, 502);
