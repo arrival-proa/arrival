@@ -210,7 +210,7 @@ export async function buscarExperiencias({ local, tipo, pagina = 1 }) {
       return nomes.map((nome, posicao) => ({
         tipo: 'experiencia',
         id: `experiencia-${semente}-${posicao}`,
-        titulo: `${nome} de ${cidade}`,
+        titulo: nome,
         endereco: local,
         categoria: nome,
         preco: [0, 45, 120, 0, 30, 0, 80, 60][posicao] ?? 0,
