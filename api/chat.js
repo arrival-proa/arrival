@@ -8,6 +8,8 @@ import {
   marcarOrcamento,
   textoDosCards,
   FERRAMENTA_DA_ETAPA,
+  custoTotal,
+  formatarReais,
   proximaEtapa,
   estadoInicial,
   lerOrcamento,
@@ -80,6 +82,62 @@ const TIPO_DA_ETAPA = {
 
 function cardsDaSelecao(selecao) {
   return selecao.cards ?? (selecao.card ? [selecao.card] : []);
+}
+
+function somarDias(dataIso, dias) {
+  const data = new Date(`${dataIso}T12:00:00Z`);
+  data.setUTCDate(data.getUTCDate() + dias);
+  return data.toISOString().slice(0, 10);
+}
+
+function argumentosDaProximaBusca(estado, etapa) {
+  const selecoes = estado.selecoes ?? {};
+  const voo = selecoes.voos?.busca;
+  const hospedagem = selecoes.hospedagem;
+  const cidade = hospedagem?.busca?.local ?? voo?.cidadeDestino ?? null;
+  if (etapa === 'hospedagem' && voo?.ida && voo?.cidadeDestino) {
+    return {
+      local: voo.cidadeDestino,
+      entrada: voo.ida,
+      saida: voo.volta ?? somarDias(voo.ida, 3),
+      adultos: voo.adultos ?? 1,
+    };
+  }
+  if (etapa === 'restaurantes' && cidade) {
+    return { local: hospedagem?.card?.titulo ? `${hospedagem.card.titulo}, ${cidade}` : cidade };
+  }
+  if (etapa === 'experiencias' && cidade) return { local: cidade };
+  return null;
+}
+
+function textoDaRevisao(estado) {
+  const total = custoTotal(estado);
+  const orcamento = Number(estado.orcamento) || 0;
+  let situacao = '';
+  if (orcamento && total <= orcamento) {
+    situacao = ` O total estimado é ${formatarReais(total)}, dentro do seu orçamento de ${formatarReais(orcamento)}.`;
+  } else if (orcamento) {
+    situacao = ` O total estimado é ${formatarReais(total)}, ${formatarReais(total - orcamento)} acima do seu orçamento de ${formatarReais(orcamento)}.`;
+  } else if (total) {
+    situacao = ` O total estimado é ${formatarReais(total)}.`;
+  }
+  return `Tudo escolhido! Confira o resumo da viagem abaixo.${situacao} Se quiser trocar algo, é só me dizer. Se estiver tudo certo, toque em Gerar roteiro.`;
+}
+
+async function respostaSemIa(estado, etapa) {
+  if (etapa === 'fim') return { texto: textoDaRevisao(estado), cards: [], busca: null, buscasFeitas: 0 };
+  const argumentos = argumentosDaProximaBusca(estado, etapa);
+  const ferramenta = ferramentasDoMcp.find((item) => item.nome === FERRAMENTA_DA_ETAPA[etapa]);
+  const validos = argumentos && ferramenta?.parametros.safeParse(argumentos);
+  if (!validos?.success) return null;
+  const cards = marcarOrcamento(await ferramenta.executar(validos.data), estado);
+  return {
+    texto: textoDosCards(cards, etapa, estado),
+    cards,
+    busca: validos.data,
+    etapaDosCards: etapa,
+    buscasFeitas: 1,
+  };
 }
 
 async function maisOpcoes(estado, etapa, pedido) {
@@ -258,33 +316,35 @@ export async function POST(request) {
       .reverse()
       .map(({ autor, texto }) => ({ role: autor === 'usuario' ? 'user' : 'assistant', content: texto }));
 
-    const { ferramentas, fechar } = await abrirFerramentas();
-    const modelos = [...new Set([process.env.GEMINI_MODEL || 'gemini-3.5-flash', ...MODELOS_RESERVA])];
-    let resposta;
-    let ultimoErro;
-    try {
-      for (const nomeDoModelo of modelos) {
-        try {
-          resposta = await responder({
-            modelo: google(nomeDoModelo),
-            ferramentas,
-            historico,
-            buscarAgora: Boolean(selecao),
-            estado,
-            etapa,
-            hoje: hojeEmBrasilia(),
-          });
-          break;
-        } catch (erro) {
-          if (ehTempoEsgotado(erro)) throw erro;
-          ultimoErro = erro;
-          await registrarErro(`gemini ${nomeDoModelo}`, erro);
+    let resposta = selecao ? await respostaSemIa(estado, etapa) : null;
+    if (!resposta) {
+      const { ferramentas, fechar } = await abrirFerramentas();
+      const modelos = [...new Set([process.env.GEMINI_MODEL || 'gemini-3.5-flash', ...MODELOS_RESERVA])];
+      let ultimoErro;
+      try {
+        for (const nomeDoModelo of modelos) {
+          try {
+            resposta = await responder({
+              modelo: google(nomeDoModelo),
+              ferramentas,
+              historico,
+              buscarAgora: Boolean(selecao),
+              estado,
+              etapa,
+              hoje: hojeEmBrasilia(),
+            });
+            break;
+          } catch (erro) {
+            if (ehTempoEsgotado(erro)) throw erro;
+            ultimoErro = erro;
+            await registrarErro(`gemini ${nomeDoModelo}`, erro);
+          }
         }
+      } finally {
+        await fechar();
       }
-    } finally {
-      await fechar();
+      if (!resposta) throw ultimoErro;
     }
-    if (!resposta) throw ultimoErro;
 
     if (etapa === 'fim' && resposta.etapaDosCards && resposta.cards.length) {
       etapa = resposta.etapaDosCards;

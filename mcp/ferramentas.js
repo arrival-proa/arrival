@@ -31,6 +31,10 @@ export const ferramentas = [
     parametros: z.object({
       origem: z.string().length(3).describe('Código IATA do aeroporto de origem'),
       destino: z.string().length(3).describe('Código IATA do aeroporto de destino'),
+      cidadeDestino: z
+        .string()
+        .optional()
+        .describe('Nome da cidade de destino como a pessoa disse, ex.: Los Angeles. Sempre preencha'),
       ida: data,
       volta: data.optional().describe('Data da volta, se for ida e volta'),
       adultos,
