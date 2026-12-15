@@ -3,6 +3,7 @@ import { google } from '@ai-sdk/google';
 import { tool } from 'ai';
 import { supabaseAdmin, usuarioDaRequisicao, registrarErro, json } from '../lib/supabase.js';
 import { ferramentas as ferramentasDoMcp } from '../mcp/ferramentas.js';
+import { lerPedidoDeViagem } from '../lib/pedido.js';
 import {
   responder,
   marcarOrcamento,
@@ -25,6 +26,10 @@ function enderecoDoMcp() {
   if (process.env.MCP_SERVER_URL) return process.env.MCP_SERVER_URL;
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}/api/mcp`;
   return 'http://localhost:3000/api/mcp';
+}
+
+function dataDeHojeIso() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 }
 
 function hojeEmBrasilia() {
@@ -124,9 +129,9 @@ function textoDaRevisao(estado) {
   return `Tudo escolhido! Confira o resumo da viagem abaixo.${situacao} Se quiser trocar algo, é só me dizer. Se estiver tudo certo, toque em Gerar roteiro.`;
 }
 
-async function respostaSemIa(estado, etapa) {
+async function respostaSemIa(estado, etapa, argumentosProntos = null) {
   if (etapa === 'fim') return { texto: textoDaRevisao(estado), cards: [], busca: null, buscasFeitas: 0 };
-  const argumentos = argumentosDaProximaBusca(estado, etapa);
+  const argumentos = argumentosProntos ?? argumentosDaProximaBusca(estado, etapa);
   const ferramenta = ferramentasDoMcp.find((item) => item.nome === FERRAMENTA_DA_ETAPA[etapa]);
   const validos = argumentos && ferramenta?.parametros.safeParse(argumentos);
   if (!validos?.success) return null;
@@ -316,13 +321,19 @@ export async function POST(request) {
       .reverse()
       .map(({ autor, texto }) => ({ role: autor === 'usuario' ? 'user' : 'assistant', content: texto }));
 
-    let resposta = selecao ? await respostaSemIa(estado, etapa) : null;
+    const pedido = !selecao && etapa === 'voos' ? lerPedidoDeViagem(mensagem, dataDeHojeIso()) : null;
+    let resposta = null;
+    if (selecao) resposta = await respostaSemIa(estado, etapa);
+    else if (pedido) resposta = await respostaSemIa(estado, etapa, pedido);
     if (!resposta) {
       const { ferramentas, fechar } = await abrirFerramentas();
       const modelos = [...new Set([process.env.GEMINI_MODEL || 'gemini-3.5-flash', ...MODELOS_RESERVA])];
       let ultimoErro;
       try {
+        const inicio = Date.now();
         for (const nomeDoModelo of modelos) {
+          const restante = 80000 - (Date.now() - inicio);
+          if (restante < 8000) break;
           try {
             resposta = await responder({
               modelo: google(nomeDoModelo),
@@ -332,10 +343,10 @@ export async function POST(request) {
               estado,
               etapa,
               hoje: hojeEmBrasilia(),
+              tempoMaximo: Math.min(35000, restante),
             });
             break;
           } catch (erro) {
-            if (ehTempoEsgotado(erro)) throw erro;
             ultimoErro = erro;
             await registrarErro(`gemini ${nomeDoModelo}`, erro);
           }
