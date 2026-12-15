@@ -1,4 +1,12 @@
-import { comReserva, consultarSerpApi, filtrarPorPreco, numeroDe, sementeDe } from './serpapi.js';
+import {
+  comReserva,
+  consultarSerpApi,
+  filtrarPorPreco,
+  numeroDe,
+  ordenarComVariedade,
+  paginar,
+  sementeDe,
+} from './serpapi.js';
 
 function noitesEntre(entrada, saida) {
   const dias = Math.round((new Date(saida) - new Date(entrada)) / 86400000);
@@ -20,19 +28,29 @@ function notaDeExemplo(semente, posicao) {
   return Math.round((4 + ((semente >>> posicao) % 9) / 10) * 10) / 10;
 }
 
-const NOMES_DE_HOTEL = ['Hotel Central', 'Pousada Jardim', 'Hotel Boulevard', 'Residence Vista'];
+const HOTEIS_DE_EXEMPLO = [
+  ['Hostel Viajante', 'Hostel'],
+  ['Pousada Jardim', 'Pousada'],
+  ['Hotel Central', 'Hotel 3 estrelas'],
+  ['Apartamento Vista', 'Aluguel por temporada'],
+  ['Hotel Boulevard', 'Hotel 4 estrelas'],
+  ['Resort Mar Azul', 'Resort'],
+  ['Pousada do Largo', 'Pousada'],
+  ['Grand Hotel Palace', 'Hotel 5 estrelas'],
+];
 const COMODIDADES = ['Wi-Fi', 'Café da manhã', 'Ar-condicionado', 'Piscina', 'Academia', 'Recepção 24h'];
 
 function hoteisDeExemplo({ local, entrada, saida, adultos }) {
   const semente = sementeDe(local, entrada);
   const noites = noitesEntre(entrada, saida);
 
-  return NOMES_DE_HOTEL.map((nome, posicao) => {
-    const porNoite = 180 + ((semente >>> posicao) % 420) + posicao * 60;
+  return HOTEIS_DE_EXEMPLO.map(([nome, categoria], posicao) => {
+    const porNoite = 90 + ((semente >>> posicao) % 120) + posicao * 110;
     return {
       tipo: 'hotel',
       id: `hotel-${semente}-${posicao}`,
       titulo: `${nome} ${local.split(',')[0]}`,
+      categoria,
       endereco: local,
       preco: porNoite * noites,
       precoPorNoite: porNoite,
@@ -50,25 +68,32 @@ function hoteisDeExemplo({ local, entrada, saida, adultos }) {
   });
 }
 
-export async function buscarHoteis({ local, entrada, saida, adultos = 1, precoMaximo }) {
+function categoriaDoHotel(hotel) {
+  if (hotel.type === 'vacation rental') return 'Aluguel por temporada';
+  const estrelas = hotel.extracted_hotel_class;
+  return estrelas ? `Hotel ${estrelas} estrelas` : (hotel.type ?? 'Hospedagem');
+}
+
+export async function buscarHoteis({ local, entrada, saida, adultos = 1, precoMaximo, tipo, pagina = 1 }) {
   const noites = noitesEntre(entrada, saida);
 
   const lista = await comReserva(
     async () => {
       const resposta = await consultarSerpApi({
         engine: 'google_hotels',
-        q: local,
+        q: tipo ? `${tipo} em ${local}` : local,
         check_in_date: entrada,
         check_out_date: saida,
         adults: adultos,
       });
-      return (resposta.properties ?? []).slice(0, 4).map((hotel, posicao) => {
+      return (resposta.properties ?? []).map((hotel, posicao) => {
         const porNoite = hotel.rate_per_night?.extracted_lowest ?? null;
         const total = hotel.total_rate?.extracted_lowest ?? (porNoite ? porNoite * noites : null);
         return {
           tipo: 'hotel',
           id: `hotel-${sementeDe(hotel.name)}-${posicao}`,
           titulo: hotel.name,
+          categoria: categoriaDoHotel(hotel),
           endereco: hotel.description ?? local,
           preco: total,
           precoPorNoite: porNoite,
@@ -79,7 +104,9 @@ export async function buscarHoteis({ local, entrada, saida, adultos = 1, precoMa
           nota: hotel.overall_rating ?? null,
           comodidades: (hotel.amenities ?? []).slice(0, 3),
           imagem: hotel.images?.[0]?.thumbnail ?? null,
-          link: hotel.link ?? `https://www.google.com/travel/hotels?q=${encodeURIComponent(hotel.name)}`,
+          link:
+            hotel.link ??
+            `https://www.google.com/travel/hotels?q=${encodeURIComponent(`${hotel.name} ${local}`)}`,
           negocioLocal: ehNegocioLocal(hotel.name),
           dadoDeExemplo: false,
         };
@@ -88,7 +115,7 @@ export async function buscarHoteis({ local, entrada, saida, adultos = 1, precoMa
     () => hoteisDeExemplo({ local, entrada, saida, adultos }),
   );
 
-  return filtrarPorPreco(lista, precoMaximo);
+  return paginar(ordenarComVariedade(filtrarPorPreco(lista, precoMaximo)), pagina);
 }
 
 const FAIXA_DE_PRECO = { $: 40, $$: 90, $$$: 180, $$$$: 320 };
@@ -105,11 +132,10 @@ function lugarReal(lugar, posicao, tipo, local) {
     nota: lugar.rating ?? null,
     avaliacoes: lugar.reviews ?? null,
     imagem: lugar.thumbnail ?? null,
-    link:
-      lugar.website ??
-      (lugar.place_id
-        ? `https://www.google.com/maps/place/?q=place_id:${lugar.place_id}`
-        : linkDoMapa(lugar.title, local)),
+    link: lugar.place_id
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lugar.title)}&query_place_id=${lugar.place_id}`
+      : linkDoMapa(lugar.title, local),
+    site: lugar.website ?? null,
     negocioLocal: tipo === 'restaurante' && ehNegocioLocal(lugar.title),
     dadoDeExemplo: false,
   };
@@ -117,18 +143,25 @@ function lugarReal(lugar, posicao, tipo, local) {
 
 async function buscarNoMapa(consulta, tipo, local) {
   const resposta = await consultarSerpApi({ engine: 'google_maps', type: 'search', q: consulta });
-  return (resposta.local_results ?? [])
-    .slice(0, 4)
-    .map((lugar, posicao) => lugarReal(lugar, posicao, tipo, local));
+  return (resposta.local_results ?? []).map((lugar, posicao) => lugarReal(lugar, posicao, tipo, local));
 }
 
-const NOMES_DE_RESTAURANTE = ['Bistrô da Praça', 'Cantina do Centro', 'Casa do Sabor', 'Terraço Gourmet'];
+const NOMES_DE_RESTAURANTE = [
+  'Bistrô da Praça',
+  'Cantina do Centro',
+  'Casa do Sabor',
+  'Terraço Gourmet',
+  'Boteco da Esquina',
+  'Cozinha da Vila',
+  'Mercado de Rua',
+  'Sabores do Porto',
+];
 const REFEICOES = { cafe: 'café da manhã', almoco: 'almoço', jantar: 'jantar' };
 
-export async function buscarRestaurantes({ local, refeicao, tipoCozinha }) {
+export async function buscarRestaurantes({ local, refeicao, tipoCozinha, pagina = 1 }) {
   const descricao = [tipoCozinha, refeicao && REFEICOES[refeicao]].filter(Boolean).join(' para ');
 
-  return comReserva(
+  const lista = await comReserva(
     () => buscarNoMapa(`restaurante ${descricao} perto de ${local}`, 'restaurante', local),
     () => {
       const semente = sementeDe(local, descricao);
@@ -138,8 +171,8 @@ export async function buscarRestaurantes({ local, refeicao, tipoCozinha }) {
         titulo: nome,
         endereco: local,
         categoria: tipoCozinha ? `Cozinha ${tipoCozinha}` : 'Restaurante',
-        preco: [60, 95, 140, 210][posicao],
-        faixaDePreco: ['$', '$$', '$$', '$$$'][posicao],
+        preco: [60, 95, 140, 210, 45, 120, 35, 180][posicao],
+        faixaDePreco: ['$', '$$', '$$', '$$$', '$', '$$', '$', '$$$'][posicao],
         nota: notaDeExemplo(semente, posicao),
         avaliacoes: 120 + ((semente >>> posicao) % 900),
         imagem: null,
@@ -149,6 +182,7 @@ export async function buscarRestaurantes({ local, refeicao, tipoCozinha }) {
       }));
     },
   );
+  return paginar(ordenarComVariedade(lista), pagina);
 }
 
 const TIPOS_DE_EXPERIENCIA = {
@@ -164,25 +198,22 @@ const CONSULTAS = {
   shopping: 'compras',
 };
 
-export async function buscarExperiencias({ local, tipo }) {
-  return comReserva(
+export async function buscarExperiencias({ local, tipo, pagina = 1 }) {
+  const lista = await comReserva(
     () => buscarNoMapa(`${CONSULTAS[tipo] ?? 'atrações turísticas'} em ${local}`, 'experiencia', local),
     () => {
       const semente = sementeDe(local, tipo ?? '');
-      const nomes = TIPOS_DE_EXPERIENCIA[tipo] ?? [
-        TIPOS_DE_EXPERIENCIA.ponto_turistico[0],
-        TIPOS_DE_EXPERIENCIA.museu[0],
-        TIPOS_DE_EXPERIENCIA.passeio[0],
-        TIPOS_DE_EXPERIENCIA.shopping[0],
-      ];
+      const nomes =
+        TIPOS_DE_EXPERIENCIA[tipo] ??
+        [0, 1].flatMap((posicao) => Object.values(TIPOS_DE_EXPERIENCIA).map((lista) => lista[posicao]));
       const cidade = local.split(',').at(-1).trim();
       return nomes.map((nome, posicao) => ({
         tipo: 'experiencia',
         id: `experiencia-${semente}-${posicao}`,
-        titulo: `${nome} de ${cidade}`,
+        titulo: nome,
         endereco: local,
         categoria: nome,
-        preco: [0, 45, 120, 0][posicao],
+        preco: [0, 45, 120, 0, 30, 0, 80, 60][posicao] ?? 0,
         faixaDePreco: null,
         nota: notaDeExemplo(semente, posicao),
         avaliacoes: 300 + ((semente >>> posicao) % 2000),
@@ -192,4 +223,5 @@ export async function buscarExperiencias({ local, tipo }) {
       }));
     },
   );
+  return paginar(ordenarComVariedade(lista), pagina);
 }

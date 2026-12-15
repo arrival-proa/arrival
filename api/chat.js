@@ -1,7 +1,18 @@
 import { createMCPClient } from '@ai-sdk/mcp';
 import { google } from '@ai-sdk/google';
 import { supabaseAdmin, usuarioDaRequisicao, registrarErro, json } from '../lib/supabase.js';
-import { responder, proximaEtapa, estadoInicial, ETAPAS } from '../lib/ari.js';
+import { ferramentas as ferramentasDoMcp } from '../mcp/ferramentas.js';
+import {
+  responder,
+  marcarOrcamento,
+  textoDosCards,
+  FERRAMENTA_DA_ETAPA,
+  proximaEtapa,
+  estadoInicial,
+  lerOrcamento,
+  ETAPAS,
+  ETAPAS_COM_VARIAS_ESCOLHAS,
+} from '../lib/ari.js';
 import { NOMES_DAS_ETAPAS } from '../mcp/prompt.js';
 
 const LIMITE_DO_TEXTO = 1000;
@@ -49,8 +60,38 @@ function aplicarSelecao(estado, etapa, selecao) {
     selecoes[etapa] = { pulada: true };
     return { estado: { ...estado, selecoes }, texto: `Quero pular a etapa de ${NOMES_DAS_ETAPAS[etapa]}.` };
   }
+  if (Array.isArray(selecao.cards) && ETAPAS_COM_VARIAS_ESCOLHAS.includes(etapa)) {
+    const cards = selecao.cards.filter((card) => card?.titulo).slice(0, 8);
+    selecoes[etapa] = { cards, busca: selecao.busca ?? null };
+    const nomes = cards.map((card) => card.titulo).join(', ');
+    return { estado: { ...estado, selecoes }, texto: `Escolhi: ${nomes}.` };
+  }
   selecoes[etapa] = { card: selecao.card, busca: selecao.busca ?? null };
   return { estado: { ...estado, selecoes }, texto: `Escolhi: ${selecao.card.titulo}.` };
+}
+
+const TIPO_DA_ETAPA = {
+  voo: 'voos',
+  hotel: 'hospedagem',
+  restaurante: 'restaurantes',
+  experiencia: 'experiencias',
+};
+
+function cardsDaSelecao(selecao) {
+  return selecao.cards ?? (selecao.card ? [selecao.card] : []);
+}
+
+async function maisOpcoes(estado, etapa, pedido) {
+  const etapaDaBusca = FERRAMENTA_DA_ETAPA[pedido?.etapa] ? pedido.etapa : etapa;
+  const ferramenta = ferramentasDoMcp.find((item) => item.nome === FERRAMENTA_DA_ETAPA[etapaDaBusca]);
+  const pagina = (Number(pedido?.busca?.pagina) || 1) + 1;
+  const argumentos = ferramenta?.parametros.safeParse({ ...(pedido?.busca ?? {}), pagina });
+  if (!argumentos?.success) return null;
+  const cards = marcarOrcamento(await ferramenta.executar(argumentos.data), estado);
+  const texto = cards.length
+    ? textoDosCards(cards, etapaDaBusca, estado).replace(/^(Encontrei|Separei) /, 'Aqui estão mais ')
+    : 'Essas eram todas as opções que encontrei para essa busca. Me diga algo mais específico (bairro, tipo, faixa de preço) e eu busco de novo.';
+  return { texto, cards, busca: argumentos.data, etapa: etapaDaBusca };
 }
 
 async function salvarMensagem(banco, conversaId, autor, texto, dados = null) {
@@ -75,8 +116,11 @@ export async function POST(request) {
     .trim()
     .slice(0, LIMITE_DO_TEXTO);
   const selecao = entrada.selecao ?? null;
-  if (!mensagem && !selecao) return json({ erro: 'Escreva uma mensagem.' }, 400);
-  if (selecao && !selecao.pular && !selecao.card?.titulo) return json({ erro: 'Escolha inválida.' }, 400);
+  const pedidoDeMais = entrada.maisOpcoes ?? null;
+  if (!mensagem && !selecao && !pedidoDeMais) return json({ erro: 'Escreva uma mensagem.' }, 400);
+  const selecaoValida =
+    selecao?.pular || selecao?.card?.titulo || selecao?.cards?.some?.((card) => card?.titulo);
+  if (selecao && !selecaoValida) return json({ erro: 'Escolha inválida.' }, 400);
 
   const banco = supabaseAdmin();
 
@@ -100,6 +144,22 @@ export async function POST(request) {
     let estado = conversa.estado ?? estadoInicial();
     let etapa = ETAPAS.includes(conversa.etapa_atual) ? conversa.etapa_atual : 'voos';
     let textoDoUsuario = mensagem;
+    const orcamento = lerOrcamento(mensagem);
+    if (orcamento) estado = { ...estado, orcamento };
+
+    if (selecao && !selecao.pular && etapa !== 'fim') {
+      const deOutraEtapa = cardsDaSelecao(selecao).some(
+        (card) => card?.tipo && TIPO_DA_ETAPA[card.tipo] !== etapa,
+      );
+      if (deOutraEtapa) {
+        return json(
+          { erro: 'Essa opção é de uma etapa que já passou. Escolha entre as opções mais recentes.' },
+          400,
+        );
+      }
+    }
+
+    if (pedidoDeMais) textoDoUsuario = 'Quero ver outras opções.';
 
     if (selecao) {
       const aplicada = aplicarSelecao(estado, etapa, selecao);
@@ -111,7 +171,7 @@ export async function POST(request) {
     await salvarMensagem(banco, conversa.id, 'usuario', textoDoUsuario, selecao ? { selecao: true } : null);
 
     const { data: buscasRestantes } = await banco.rpc('buscas_disponiveis', { p_usuario: usuario.id });
-    if (etapa !== 'fim' && (buscasRestantes ?? 0) <= 0) {
+    if ((etapa !== 'fim' || pedidoDeMais) && (buscasRestantes ?? 0) <= 0) {
       const aviso =
         'Você usou todas as buscas do seu plano neste período. Veja os planos para continuar planejando, ou volte no próximo mês.';
       await salvarMensagem(banco, conversa.id, 'ari', aviso, { etapa, limite: true });
@@ -123,6 +183,26 @@ export async function POST(request) {
         estado,
         limite: true,
         mensagem: { texto: aviso, cards: [] },
+      });
+    }
+
+    if (pedidoDeMais) {
+      const extra = await maisOpcoes(estado, etapa, pedidoDeMais);
+      if (!extra) return json({ erro: 'Não consegui repetir essa busca. Me diga o que você procura.' }, 400);
+      await banco.rpc('registrar_buscas', { p_usuario: usuario.id, p_quantidade: 1 });
+      await salvarMensagem(banco, conversa.id, 'ari', extra.texto, {
+        etapa: extra.etapa,
+        cards: extra.cards,
+        busca: extra.busca,
+      });
+      await banco.from('conversas').update({ etapa_atual: extra.etapa, estado }).eq('id', conversa.id);
+      return json({
+        conversaId: conversa.id,
+        titulo: conversa.titulo,
+        etapa: extra.etapa,
+        estado,
+        buscasRestantes: Math.max((buscasRestantes ?? 0) - 1, 0),
+        mensagem: { texto: extra.texto, cards: extra.cards, busca: extra.busca },
       });
     }
 
@@ -151,6 +231,7 @@ export async function POST(request) {
         modelo: google(process.env.GEMINI_MODEL || 'gemini-3.5-flash'),
         ferramentas: await clienteMcp.tools(),
         historico,
+        buscarAgora: Boolean(selecao),
         estado,
         etapa,
         hoje: hojeEmBrasilia(),

@@ -225,6 +225,10 @@
           <p class="resposta__texto">Texto da Ari.</p>
           <ul class="resposta__cards"></ul>
           <div class="resposta__acoes">
+            <button type="button" class="botao botao--principal resposta__continuar" hidden>Continuar</button>
+            <button type="button" class="botao botao--contorno resposta__mais" hidden>
+              Ver outras opções
+            </button>
             <button type="button" class="botao botao--contorno resposta__pular" hidden>
               Pular esta etapa
             </button>
@@ -298,6 +302,7 @@
       <section class="revisao" aria-label="Resumo da viagem">
         <ul class="revisao__itens"></ul>
         <p class="revisao__total"></p>
+        <p class="revisao__orcamento" hidden></p>
         <button type="button" class="botao botao--principal revisao__gerar">Gerar roteiro</button>
       </section>
     </template>

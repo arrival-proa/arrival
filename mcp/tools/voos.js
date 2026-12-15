@@ -1,4 +1,11 @@
-import { comReserva, consultarSerpApi, filtrarPorPreco, sementeDe } from './serpapi.js';
+import {
+  comReserva,
+  consultarSerpApi,
+  filtrarPorPreco,
+  ordenarComVariedade,
+  paginar,
+  sementeDe,
+} from './serpapi.js';
 
 const COMPANHIAS = [
   { nome: 'LATAM', codigo: 'LA' },
@@ -35,11 +42,11 @@ function trechoDeExemplo({ origem, destino, data, hora, duracaoMin, escalas, com
 function voosDeExemplo({ origem, destino, ida, volta, adultos }) {
   const semente = sementeDe(origem, destino, ida);
   const duracaoBase = 90 + (semente % 600);
-  const horarios = ['06:10', '11:30', '19:45'];
+  const horarios = ['06:10', '08:40', '11:30', '14:15', '17:20', '19:45', '22:05', '23:50'];
 
   return horarios.map((hora, posicao) => {
     const companhia = COMPANHIAS[(semente + posicao) % COMPANHIAS.length];
-    const escalas = posicao === 2 ? 1 : 0;
+    const escalas = posicao % 3 === 2 ? 1 : 0;
     const duracaoMin = duracaoBase + escalas * 95;
     const precoPorPessoa = Math.round(
       (350 + (semente % 900) + posicao * 140 - escalas * 120) * (volta ? 1.8 : 1),
@@ -94,7 +101,7 @@ function trechoReal(segmentos, totalMin) {
   };
 }
 
-function converterVooReal(opcao, posicao, busca) {
+function converterVooReal(opcao, posicao, busca, linkDaBusca) {
   const segmentos = opcao.flights ?? [];
   const carbono = opcao.carbon_emissions ?? {};
   const companhia = segmentos[0]?.airline ?? 'Companhia aérea';
@@ -116,7 +123,7 @@ function converterVooReal(opcao, posicao, busca) {
     co2Kg: carbono.this_flight ? Math.round(carbono.this_flight / 1000) : null,
     co2TipicoKg: carbono.typical_for_this_route ? Math.round(carbono.typical_for_this_route / 1000) : null,
     co2DiferencaPct: carbono.difference_percent ?? null,
-    link: linkDoGoogleVoos(busca),
+    link: linkDaBusca ?? linkDoGoogleVoos(busca),
     dadoDeExemplo: false,
   };
 }
@@ -129,6 +136,7 @@ export async function buscarVoos({
   adultos = 1,
   soDiretos = false,
   precoMaximo,
+  pagina = 1,
 }) {
   const busca = { origem: origem.toUpperCase(), destino: destino.toUpperCase(), ida, volta, adultos };
 
@@ -145,11 +153,15 @@ export async function buscarVoos({
         stops: soDiretos ? 1 : undefined,
       });
       const opcoes = [...(resposta.best_flights ?? []), ...(resposta.other_flights ?? [])];
-      return opcoes.slice(0, 4).map((opcao, posicao) => converterVooReal(opcao, posicao, busca));
+      const linkDaBusca = resposta.search_metadata?.google_flights_url ?? null;
+      return opcoes.map((opcao, posicao) => converterVooReal(opcao, posicao, busca, linkDaBusca));
     },
     () => voosDeExemplo(busca),
   );
 
   const filtrada = soDiretos ? lista.filter((voo) => voo.ida.escalas === 0) : lista;
-  return filtrarPorPreco(filtrada.length ? filtrada : lista, precoMaximo);
+  return paginar(
+    ordenarComVariedade(filtrarPorPreco(filtrada.length ? filtrada : lista, precoMaximo)),
+    pagina,
+  );
 }

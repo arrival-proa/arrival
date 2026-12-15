@@ -12,6 +12,15 @@ const precoMaximo = z
   .positive()
   .optional()
   .describe('Valor máximo em reais (o orçamento que ainda sobra)');
+const pagina = z
+  .number()
+  .int()
+  .min(1)
+  .max(5)
+  .optional()
+  .describe(
+    'Página de resultados: deixe vazio na primeira busca e use 2, 3... para outras opções da mesma busca',
+  );
 
 export const ferramentas = [
   {
@@ -27,6 +36,7 @@ export const ferramentas = [
       adultos,
       soDiretos: z.boolean().default(false).describe('true para mostrar só voos sem escala'),
       precoMaximo,
+      pagina,
     }),
     executar: buscarVoos,
   },
@@ -36,10 +46,17 @@ export const ferramentas = [
     descricao: 'Busca hotéis e pousadas numa cidade ou bairro entre a data de entrada e a de saída.',
     parametros: z.object({
       local: z.string().min(2).describe('Cidade ou bairro, ex.: Le Marais, Paris'),
+      tipo: z
+        .string()
+        .optional()
+        .describe(
+          'Só se a pessoa pediu: hotel, resort, hostel, pousada. Sem isso, traz uma mistura de opções',
+        ),
       entrada: data,
       saida: data,
       adultos,
       precoMaximo,
+      pagina,
     }),
     executar: buscarHoteis,
   },
@@ -51,6 +68,7 @@ export const ferramentas = [
       local: z.string().min(2).describe('Endereço, bairro ou nome do lugar de referência'),
       refeicao: z.enum(['cafe', 'almoco', 'jantar']).optional(),
       tipoCozinha: z.string().optional().describe('Ex.: francesa, japonesa, vegetariana'),
+      pagina,
     }),
     executar: buscarRestaurantes,
   },
@@ -61,6 +79,7 @@ export const ferramentas = [
     parametros: z.object({
       local: z.string().min(2).describe('Cidade ou bairro'),
       tipo: z.enum(['museu', 'ponto_turistico', 'passeio', 'shopping']).optional(),
+      pagina,
     }),
     executar: buscarExperiencias,
   },

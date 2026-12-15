@@ -8,6 +8,7 @@ import { buscarConversa, buscarMensagens, avisarQueConversasMudaram } from './co
 const CHAVE_RASCUNHO = 'arrival_rascunho';
 const CHAVE_DICAS_VISTAS = 'arrival_dicas_vistas';
 const ETAPAS_COM_BUSCA = ['voos', 'hospedagem', 'restaurantes', 'experiencias'];
+const ETAPAS_COM_VARIAS_ESCOLHAS = ['restaurantes', 'experiencias'];
 
 const inicio = document.querySelector('.inicio');
 const boasVindas = document.getElementById('boas-vindas');
@@ -26,6 +27,7 @@ const sessao = {
   estado: { selecoes: {} },
   enviando: false,
   fechada: false,
+  marcados: new Map(),
 };
 
 function lerLocal(chave) {
@@ -80,8 +82,27 @@ function adicionarMensagemDoUsuario(texto) {
 }
 
 function travarEscolhas(mensagem) {
-  mensagem.querySelectorAll('.card__selecionar, .resposta__pular, .revisao__gerar').forEach((botao) => {
-    botao.disabled = true;
+  mensagem
+    .querySelectorAll(
+      '.card__selecionar, .resposta__pular, .resposta__continuar, .resposta__mais, .revisao__gerar',
+    )
+    .forEach((botao) => {
+      botao.disabled = true;
+    });
+}
+
+function travarEtapasAnteriores(etapaAtual) {
+  lista.querySelectorAll('.mensagem--ari').forEach((mensagem) => {
+    if (mensagem.dataset.etapa !== etapaAtual) travarEscolhas(mensagem);
+  });
+}
+
+function atualizarBotoesContinuar(etapa) {
+  const quantidade = sessao.marcados.size;
+  lista.querySelectorAll(`.mensagem[data-etapa="${etapa}"] .resposta__continuar`).forEach((botao) => {
+    if (botao.disabled) return;
+    botao.hidden = !quantidade;
+    botao.textContent = `Continuar com ${quantidade} ${quantidade === 1 ? 'escolha' : 'escolhas'}`;
   });
 }
 
@@ -89,18 +110,59 @@ function adicionarMensagemDaAri({ texto, cards = [], etapa }, { interativa = fal
   const fragmento = document.getElementById('modelo-mensagem-ari').content.cloneNode(true);
   const item = fragmento.querySelector('.mensagem');
   if (classe) item.classList.add(classe);
+  if (etapa) item.dataset.etapa = etapa;
   fragmento.querySelector('.resposta__texto').textContent = texto;
 
-  const escolhaFeita = sessao.estado.selecoes?.[etapa]?.card?.id;
+  const escolhaAnterior = sessao.estado.selecoes?.[etapa];
+  const idsEscolhidos = (escolhaAnterior?.cards ?? [escolhaAnterior?.card]).map((card) => card?.id);
+  const varias = interativa && ETAPAS_COM_VARIAS_ESCOLHAS.includes(etapa);
+  const marcados = sessao.marcados;
+  const continuar = fragmento.querySelector('.resposta__continuar');
   const listaDeCards = fragmento.querySelector('.resposta__cards');
+
+  function alternar(card, artigo) {
+    const botao = artigo.querySelector('.card__selecionar');
+    if (marcados.has(card.id)) {
+      marcados.delete(card.id);
+      artigo.classList.remove('card--escolhido');
+      botao.textContent = 'Selecionar';
+    } else {
+      marcados.set(card.id, card);
+      artigo.classList.add('card--escolhido');
+      botao.textContent = 'Escolhido';
+    }
+    atualizarBotoesContinuar(etapa);
+  }
+
   cards.forEach((card) => {
-    listaDeCards.append(
-      criarCard(card, {
-        escolhido: card.id === escolhaFeita,
-        aoSelecionar: interativa ? (escolhido, artigo) => escolher(escolhido, artigo, item) : null,
-      }),
-    );
+    let aoSelecionar = null;
+    if (varias) aoSelecionar = alternar;
+    else if (interativa) aoSelecionar = (escolhido, artigo) => escolher(escolhido, artigo, item);
+    const escolhido = idsEscolhidos.includes(card.id) || (varias && marcados.has(card.id));
+    listaDeCards.append(criarCard(card, { escolhido, aoSelecionar }));
   });
+
+  if (varias) {
+    continuar.addEventListener('click', () => {
+      const escolhidos = [...marcados.values()];
+      const busca = item.dataset.busca ? JSON.parse(item.dataset.busca) : null;
+      travarEscolhas(item);
+      enviar(
+        { selecao: { cards: escolhidos, busca } },
+        `Escolhi: ${escolhidos.map((card) => card.titulo).join(', ')}.`,
+      );
+    });
+  }
+
+  const mais = fragmento.querySelector('.resposta__mais');
+  if (interativa && cards.length && ETAPAS_COM_BUSCA.includes(etapa)) {
+    mais.hidden = false;
+    mais.addEventListener('click', () => {
+      const busca = item.dataset.busca ? JSON.parse(item.dataset.busca) : null;
+      mais.disabled = true;
+      enviar({ maisOpcoes: { etapa, busca } }, 'Quero ver outras opções.');
+    });
+  }
 
   const pular = fragmento.querySelector('.resposta__pular');
   if (interativa && ETAPAS_COM_BUSCA.includes(etapa)) {
@@ -116,6 +178,7 @@ function adicionarMensagemDaAri({ texto, cards = [], etapa }, { interativa = fal
   }
 
   lista.append(fragmento);
+  if (varias) atualizarBotoesContinuar(etapa);
   rolarParaOFim();
   return item;
 }
@@ -189,6 +252,7 @@ async function enviar(corpo, textoNaTela) {
   if (!sessao.usuario) return irParaLogin();
 
   modoConversa();
+  if (corpo.selecao) lista.querySelectorAll('.mensagem--ari').forEach(travarEscolhas);
   if (sessao.perfil && !sessao.perfil.boas_vindas_vista) marcarDicasComoVistas();
   adicionarMensagemDoUsuario(textoNaTela);
   travarFormulario(true);
@@ -200,6 +264,7 @@ async function enviar(corpo, textoNaTela) {
 
     const conversaNova = !sessao.conversaId;
     sessao.conversaId = resposta.conversaId;
+    if (resposta.etapa !== sessao.etapa) sessao.marcados = new Map();
     sessao.etapa = resposta.etapa;
     sessao.estado = resposta.estado ?? sessao.estado;
 
@@ -213,6 +278,7 @@ async function enviar(corpo, textoNaTela) {
       { interativa: !resposta.limite },
     );
     if (resposta.mensagem.busca) item.dataset.busca = JSON.stringify(resposta.mensagem.busca);
+    travarEtapasAnteriores(sessao.etapa);
     atualizarProgresso(sessao.etapa, sessao.estado);
   } catch (erro) {
     carregando.remove();

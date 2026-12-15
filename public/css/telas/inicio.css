@@ -125,6 +125,7 @@
 }
 
 .conversa-ari {
+  position: relative;
   flex: 1;
   width: 100%;
   max-width: var(--largura-conteudo);
@@ -515,6 +516,30 @@
   font-family: var(--fonte-titulo);
   font-size: var(--texto-grande);
   font-weight: 700;
+}
+
+.etiqueta-alerta {
+  border: 0.0625rem solid var(--cor-erro);
+  background-color: transparent !important;
+  color: var(--cor-erro) !important;
+  font-weight: 600;
+}
+
+.etiqueta-ok {
+  border: 0.0625rem solid var(--cor-sucesso);
+  background-color: transparent !important;
+  color: var(--cor-sucesso) !important;
+  font-weight: 600;
+}
+
+.revisao__orcamento {
+  justify-self: end;
+  font-weight: 600;
+  color: var(--cor-sucesso);
+}
+
+.revisao__orcamento--acima {
+  color: var(--cor-erro);
 }
 
 .revisao__gerar {
