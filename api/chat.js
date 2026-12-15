@@ -1,5 +1,6 @@
 import { createMCPClient } from '@ai-sdk/mcp';
 import { google } from '@ai-sdk/google';
+import { tool } from 'ai';
 import { supabaseAdmin, usuarioDaRequisicao, registrarErro, json } from '../lib/supabase.js';
 import { ferramentas as ferramentasDoMcp } from '../mcp/ferramentas.js';
 import {
@@ -92,6 +93,46 @@ async function maisOpcoes(estado, etapa, pedido) {
     ? textoDosCards(cards, etapaDaBusca, estado).replace(/^(Encontrei|Separei) /, 'Aqui estão mais ')
     : 'Essas eram todas as opções que encontrei para essa busca. Me diga algo mais específico (bairro, tipo, faixa de preço) e eu busco de novo.';
   return { texto, cards, busca: argumentos.data, etapa: etapaDaBusca };
+}
+
+const MODELOS_RESERVA = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash'];
+
+function ehTempoEsgotado(erro) {
+  return /timeout|abort/i.test(`${erro?.name} ${erro?.cause?.name} ${erro?.message}`);
+}
+
+function ferramentasLocais() {
+  return Object.fromEntries(
+    ferramentasDoMcp.map(({ nome, descricao, parametros, executar }) => [
+      nome,
+      tool({
+        description: descricao,
+        inputSchema: parametros,
+        execute: async (args) => ({
+          content: [{ type: 'text', text: JSON.stringify(await executar(args)) }],
+        }),
+      }),
+    ]),
+  );
+}
+
+async function abrirFerramentas() {
+  try {
+    const cliente = await Promise.race([
+      createMCPClient({
+        transport: {
+          type: 'http',
+          url: enderecoDoMcp(),
+          headers: { Authorization: `Bearer ${process.env.MCP_SERVER_TOKEN}` },
+        },
+      }),
+      new Promise((_, falhar) => setTimeout(() => falhar(new Error('MCP sem resposta')), 8000)),
+    ]);
+    return { ferramentas: await cliente.tools(), fechar: () => cliente.close() };
+  } catch (erro) {
+    await registrarErro('mcp', erro);
+    return { ferramentas: ferramentasLocais(), fechar: async () => {} };
+  }
 }
 
 async function salvarMensagem(banco, conversaId, autor, texto, dados = null) {
@@ -217,28 +258,33 @@ export async function POST(request) {
       .reverse()
       .map(({ autor, texto }) => ({ role: autor === 'usuario' ? 'user' : 'assistant', content: texto }));
 
-    const clienteMcp = await createMCPClient({
-      transport: {
-        type: 'http',
-        url: enderecoDoMcp(),
-        headers: { Authorization: `Bearer ${process.env.MCP_SERVER_TOKEN}` },
-      },
-    });
-
+    const { ferramentas, fechar } = await abrirFerramentas();
+    const modelos = [...new Set([process.env.GEMINI_MODEL || 'gemini-3.5-flash', ...MODELOS_RESERVA])];
     let resposta;
+    let ultimoErro;
     try {
-      resposta = await responder({
-        modelo: google(process.env.GEMINI_MODEL || 'gemini-3.5-flash'),
-        ferramentas: await clienteMcp.tools(),
-        historico,
-        buscarAgora: Boolean(selecao),
-        estado,
-        etapa,
-        hoje: hojeEmBrasilia(),
-      });
+      for (const nomeDoModelo of modelos) {
+        try {
+          resposta = await responder({
+            modelo: google(nomeDoModelo),
+            ferramentas,
+            historico,
+            buscarAgora: Boolean(selecao),
+            estado,
+            etapa,
+            hoje: hojeEmBrasilia(),
+          });
+          break;
+        } catch (erro) {
+          if (ehTempoEsgotado(erro)) throw erro;
+          ultimoErro = erro;
+          await registrarErro(`gemini ${nomeDoModelo}`, erro);
+        }
+      }
     } finally {
-      await clienteMcp.close();
+      await fechar();
     }
+    if (!resposta) throw ultimoErro;
 
     if (etapa === 'fim' && resposta.etapaDosCards && resposta.cards.length) {
       etapa = resposta.etapaDosCards;
@@ -264,7 +310,7 @@ export async function POST(request) {
       mensagem: { texto: resposta.texto, cards: resposta.cards, busca: resposta.busca },
     });
   } catch (erro) {
-    if (/timeout|abort/i.test(`${erro?.name} ${erro?.cause?.name} ${erro?.message}`)) {
+    if (ehTempoEsgotado(erro)) {
       await registrarErro('tempo', erro);
       return json({ erro: 'A busca demorou mais que o normal. Tente de novo em instantes.' }, 504);
     }

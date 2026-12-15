@@ -631,6 +631,12 @@
     height var(--transicao-menu);
 }
 
+.menu-lateral:not(.aberto) .menu-lateral__item {
+  width: 2.375rem;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
 .menu-lateral.aberto .menu-lateral__item {
   height: 2.9375rem;
   padding: 0 var(--espaco-3);
